@@ -140,6 +140,7 @@ const { certifications } = Astro.props;
     <dialog
       id={`highlight-dialog-${item.id}`}
       aria-labelledby={`highlight-dialog-title-${item.id}`}
+      data-lenis-prevent
       class:list={[
         'editorial-dialog m-auto w-[calc(100%-2rem)] overflow-hidden rounded-md border border-border bg-canvas p-0 text-ink',
         item.certificateImage ? 'max-w-2xl' : 'max-w-lg',

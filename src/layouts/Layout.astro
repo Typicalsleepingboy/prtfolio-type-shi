@@ -65,7 +65,11 @@ const ogImageUrl = new URL('/images/og-image.png', siteOrigin).toString();
       </script>
     )}
   </head>
-  <body id="top" class="bg-canvas text-ink antialiased selection:bg-forest-border selection:text-ink">
+  <body
+    id="top"
+    data-smooth-scroll={showFloatingCta ? 'true' : 'false'}
+    class="bg-canvas text-ink antialiased selection:bg-forest-border selection:text-ink"
+  >
     <div id="theme-frontier" aria-hidden="true" class="theme-frontier"></div>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <slot />
@@ -73,8 +77,10 @@ const ogImageUrl = new URL('/images/og-image.png', siteOrigin).toString();
     <div id="live-announcer" aria-live="polite" aria-atomic="true" class="sr-only"></div>
     <script>
       import { initCardSpotlight } from '../scripts/spotlight';
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
       import { initThemeToggle } from '../scripts/theme';
       initThemeToggle();
+      initSmoothScroll();
       initCardSpotlight();
     </script>
   </body>
