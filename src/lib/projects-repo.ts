@@ -4,6 +4,26 @@ import { slugifyTitle } from './validation';
 
 export const PROJECTS_PAGE_SIZE = 4;
 
+const COUNT_CACHE_TTL_MS = 30_000;
+let cachedPublishedCount: { value: number; expiresAt: number } | null = null;
+
+function invalidatePublishedCountCache(): void {
+  cachedPublishedCount = null;
+}
+
+export async function countPublicProjects(): Promise<number> {
+  const now = Date.now();
+  if (cachedPublishedCount && now < cachedPublishedCount.expiresAt) {
+    return cachedPublishedCount.value;
+  }
+  const countResult = await dbQuery<{ total: string }>(
+    'SELECT COUNT(*)::text AS total FROM projects WHERE published = TRUE'
+  );
+  const total = Number.parseInt(countResult.rows[0]?.total ?? '0', 10);
+  cachedPublishedCount = { value: total, expiresAt: now + COUNT_CACHE_TTL_MS };
+  return total;
+}
+
 export interface ProjectRecord {
   id: string;
   title: string;
@@ -185,6 +205,7 @@ export async function createProject(params: CreateProjectParams): Promise<Projec
     ]
   );
 
+  invalidatePublishedCountCache();
   return mapRow(result.rows[0]);
 }
 
@@ -242,6 +263,7 @@ export async function updateProject(
         params.banner.bytes,
       ]
     );
+    invalidatePublishedCountCache();
     return result.rows[0] ? mapRow(result.rows[0]) : null;
   }
 
@@ -271,10 +293,12 @@ export async function updateProject(
     ]
   );
 
+  invalidatePublishedCountCache();
   return result.rows[0] ? mapRow(result.rows[0]) : null;
 }
 
 export async function deleteProject(id: string): Promise<boolean> {
   const result = await dbQuery('DELETE FROM projects WHERE id = $1', [id]);
+  invalidatePublishedCountCache();
   return (result.rowCount ?? 0) > 0;
 }

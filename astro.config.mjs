@@ -11,6 +11,10 @@ export default defineConfig({
   }),
   security: {
     checkOrigin: true,
+    allowedDomains: [
+      { hostname: 'nightshifguy.my.id', protocol: 'https' },
+      { hostname: 'www.nightshifguy.my.id', protocol: 'https' },
+    ],
   },
   integrations: [
     icon({

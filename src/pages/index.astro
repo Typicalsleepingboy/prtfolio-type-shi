@@ -13,26 +13,21 @@ import SkillsSection from '../components/SkillsSection.astro';
 import LanguagesSection from '../components/LanguagesSection.astro';
 import ContactSection from '../components/ContactSection.astro';
 import { portfolio } from '../data/portfolio';
-import { listPublicProjects, type ProjectRecord } from '../lib/projects-repo';
+import { countPublicProjects } from '../lib/projects-repo';
 import { getGitHubActivity, type GitHubActivityData } from '../lib/github-activity';
 
 export const prerender = false;
 
-let highlightedProjects: ProjectRecord[] = [];
-let totalProjects = 0;
-let projectsLoadFailed = false;
+let totalProjects: number | null = null;
 let githubActivity: GitHubActivityData | null = null;
 
-const [projectsOutcome, githubOutcome] = await Promise.allSettled([
-  listPublicProjects(1, 2),
+const [projectsCountOutcome, githubOutcome] = await Promise.allSettled([
+  countPublicProjects(),
   getGitHubActivity(portfolio.githubActivity.username),
 ]);
 
-if (projectsOutcome.status === 'fulfilled') {
-  highlightedProjects = projectsOutcome.value.items;
-  totalProjects = projectsOutcome.value.totalItems;
-} else {
-  projectsLoadFailed = true;
+if (projectsCountOutcome.status === 'fulfilled') {
+  totalProjects = projectsCountOutcome.value;
 }
 
 if (githubOutcome.status === 'fulfilled') {
@@ -53,14 +48,10 @@ if (githubOutcome.status === 'fulfilled') {
 
       <div class="mx-auto w-full max-w-[780px] flex-1 px-5 sm:px-6 md:px-8 xl:px-10">
         <main id="main-content" tabindex="-1" class="outline-none">
-          <Hero hero={portfolio.hero} totalProjects={projectsLoadFailed ? null : totalProjects} />
+          <Hero hero={portfolio.hero} totalProjects={totalProjects} />
           <AboutSection about={portfolio.about} />
           <ExperienceSection experience={portfolio.experience} />
-          <ProjectsHighlightSection
-            projects={highlightedProjects}
-            totalItems={totalProjects}
-            loadFailed={projectsLoadFailed}
-          />
+          <ProjectsHighlightSection />
           <EducationSection education={portfolio.education} />
           <CertificationsSection certifications={portfolio.certifications} />
           <SkillsSection skills={portfolio.skills} />

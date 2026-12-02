@@ -30,6 +30,19 @@ const canonicalUrl = new URL(pathname, Astro.site ?? 'https://nightshifguy.my.id
     <meta property="og:image" content="https://nightshifguy.my.id/images/picture.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    {hasLocalContactSection && (
+      <script is:inline>
+        (function () {
+          try {
+            if (sessionStorage.getItem('nd_sig_animated') === '1') {
+              document.documentElement.dataset.sigDone = 'true';
+            } else {
+              sessionStorage.setItem('nd_sig_animated', '1');
+            }
+          } catch {}
+        })();
+      </script>
+    )}
   </head>
   <body id="top" class="bg-canvas text-ink antialiased selection:bg-forest-border selection:text-ink">
     <a href="#main-content" class="skip-link">Skip to main content</a>

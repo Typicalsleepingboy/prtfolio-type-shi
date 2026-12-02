@@ -208,13 +208,14 @@ export async function destroyAdminSession(request: Request): Promise<string> {
 export function verifyRequestOrigin(request: Request): boolean {
   const { trustProxy } = getServerConfig();
   const url = new URL(request.url);
-  const host =
-    (trustProxy ? request.headers.get('x-forwarded-host') : null) ??
-    request.headers.get('host') ??
-    url.host;
-  const proto =
-    (trustProxy ? request.headers.get('x-forwarded-proto') : null) ??
-    url.protocol.replace(':', '');
+  const forwardedHost = trustProxy
+    ? request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() || null
+    : null;
+  const forwardedProto = trustProxy
+    ? request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || null
+    : null;
+  const host = forwardedHost ?? request.headers.get('host') ?? url.host;
+  const proto = forwardedProto ?? url.protocol.replace(':', '');
   const expectedOrigin = `${proto}://${host}`.toLowerCase();
 
   const originHeader = request.headers.get('origin');

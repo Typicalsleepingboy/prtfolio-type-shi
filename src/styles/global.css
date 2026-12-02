@@ -220,6 +220,43 @@
     animation: none;
     stroke-dashoffset: 0;
   }
+
+  .skeleton-block::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+html[data-sig-done="true"] .sig-stroke {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  background-color: #232327;
+}
+
+.skeleton-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(228, 228, 231, 0.065) 45%,
+    rgba(92, 184, 138, 0.05) 54%,
+    transparent 78%
+  );
+  animation: skeleton-shimmer 1.65s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

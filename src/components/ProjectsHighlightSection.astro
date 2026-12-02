@@ -1,20 +1,9 @@
 ---
 import { Icon } from 'astro-icon/components';
-import type { ProjectRecord } from '../lib/projects-repo';
-import ProjectCard from './ProjectCard.astro';
+import ProjectsHighlightIsland from './ProjectsHighlightIsland.astro';
+import ProjectCardSkeleton from './ProjectCardSkeleton.astro';
 
-interface Props {
-  projects: ProjectRecord[];
-  totalItems: number;
-  loadFailed?: boolean;
-}
-
-const { projects, totalItems, loadFailed = false } = Astro.props;
-const highlighted = projects.slice(0, 2);
-const ctaLabel =
-  totalItems > highlighted.length
-    ? `View all projects (${totalItems})`
-    : 'View all projects';
+const skeletonSlots = Array.from({ length: 2 });
 ---
 
 <section
@@ -34,36 +23,27 @@ const ctaLabel =
     </p>
   </div>
 
-  {highlighted.length > 0 ? (
-    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-      {highlighted.map((project) => (
-        <ProjectCard project={project} headingLevel="h3" />
-      ))}
+  <ProjectsHighlightIsland server:defer>
+    <div slot="fallback" role="status" aria-label="Loading highlighted projects">
+      <span class="sr-only">Loading highlighted projects...</span>
+      <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {skeletonSlots.map(() => (
+          <ProjectCardSkeleton />
+        ))}
+      </div>
+      <div class="mt-7">
+        <a
+          href="/projects"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98] sm:text-sm"
+        >
+          <span>View all projects</span>
+          <Icon
+            name="tabler:arrow-right"
+            class="h-4 w-4 shrink-0 text-forest"
+            aria-hidden="true"
+          />
+        </a>
+      </div>
     </div>
-  ) : loadFailed ? (
-    <div
-      role="status"
-      class="mt-8 rounded-md border border-border bg-surface p-5 text-sm leading-relaxed text-ink-muted"
-    >
-      Project previews are temporarily unavailable. Visit the projects page to view the full list.
-    </div>
-  ) : (
-    <div class="mt-8 rounded-md border border-border bg-surface p-5 text-sm leading-relaxed text-ink-muted">
-      Published projects will appear here with technical stacks and live links.
-    </div>
-  )}
-
-  <div class="mt-7">
-    <a
-      href="/projects"
-      class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-xs font-medium text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98] sm:text-sm"
-    >
-      <span>{ctaLabel}</span>
-      <Icon
-        name="tabler:arrow-right"
-        class="h-4 w-4 shrink-0 text-forest"
-        aria-hidden="true"
-      />
-    </a>
-  </div>
+  </ProjectsHighlightIsland>
 </section>

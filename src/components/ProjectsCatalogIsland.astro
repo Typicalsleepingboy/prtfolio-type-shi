@@ -1,0 +1,154 @@
+---
+import { Icon } from 'astro-icon/components';
+import ProjectCard from './ProjectCard.astro';
+import {
+  listPublicProjects,
+  PROJECTS_PAGE_SIZE,
+  type PaginatedProjects,
+} from '../lib/projects-repo';
+
+interface Props {
+  page: number;
+}
+
+const { page } = Astro.props;
+
+let data: PaginatedProjects | null = null;
+let loadFailed = false;
+
+try {
+  data = await listPublicProjects(page, PROJECTS_PAGE_SIZE);
+} catch {
+  loadFailed = true;
+}
+
+const pageNumbers = data
+  ? Array.from({ length: data.totalPages }, (_, index) => index + 1)
+  : [];
+
+const rangeStart = data && data.totalItems > 0 ? (data.page - 1) * data.pageSize + 1 : 0;
+const rangeEnd = data ? Math.min(data.page * data.pageSize, data.totalItems) : 0;
+---
+
+{data && data.totalItems > 0 && (
+  <p class="mt-5 text-xs text-accent-sharp">
+    Showing {rangeStart}-{rangeEnd} of {data.totalItems} projects
+  </p>
+)}
+
+{loadFailed ? (
+  <div
+    role="status"
+    class="mt-8 rounded-md border border-border bg-surface p-6 text-left"
+  >
+    <div class="flex items-start gap-3.5">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-forest-border bg-forest-surface text-forest-soft">
+        <Icon name="tabler:alert-circle" class="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div class="min-w-0">
+        <h2 class="font-serif text-lg font-normal text-ink">
+          Projects are temporarily unavailable
+        </h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+          Selected projects could not be loaded right now. Please refresh or check back shortly.
+        </p>
+        <div class="mt-4">
+          <a
+            href="/projects"
+            class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-border bg-surface-hover px-4 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft"
+          >
+            <span>Retry</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+) : data && data.items.length === 0 ? (
+  <div class="mt-8 rounded-md border border-border bg-surface p-6 text-left">
+    <div class="flex items-start gap-3.5">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-hover text-accent">
+        <Icon name="tabler:folder-code" class="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div class="min-w-0">
+        <h2 class="font-serif text-lg font-normal text-ink">No published projects yet</h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+          Projects published to the catalog will appear here with technical stacks and live links.
+        </p>
+      </div>
+    </div>
+  </div>
+) : data ? (
+  <>
+    <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+      {data.items.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+
+    {data.totalPages > 1 && (
+      <nav
+        aria-label="Projects pagination"
+        class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6"
+      >
+        {data.page > 1 ? (
+          <a
+            href={data.page === 2 ? '/projects' : `/projects?page=${data.page - 1}`}
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98]"
+          >
+            <Icon name="tabler:chevron-left" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Previous</span>
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface/40 px-3.5 text-xs font-medium text-ink-muted opacity-50"
+          >
+            <Icon name="tabler:chevron-left" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Previous</span>
+          </span>
+        )}
+
+        <ol class="flex flex-wrap items-center gap-1.5">
+          {pageNumbers.map((pageNum) => {
+            const isActive = pageNum === data.page;
+            return (
+              <li>
+                <a
+                  href={pageNum === 1 ? '/projects' : `/projects?page=${pageNum}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  aria-label={`Page ${pageNum}`}
+                  class:list={[
+                    'inline-flex h-11 min-w-[44px] items-center justify-center rounded-sm border px-3 text-xs font-medium transition-colors duration-150',
+                    isActive
+                      ? 'border-forest-border bg-forest-surface text-forest-soft'
+                      : 'border-border bg-surface text-ink-muted hover:border-forest-border hover:text-ink',
+                  ]}
+                >
+                  {pageNum}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+
+        {data.page < data.totalPages ? (
+          <a
+            href={`/projects?page=${data.page + 1}`}
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98]"
+          >
+            <span>Next</span>
+            <Icon name="tabler:chevron-right" class="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        ) : (
+          <span
+            aria-disabled="true"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface/40 px-3.5 text-xs font-medium text-ink-muted opacity-50"
+          >
+            <span>Next</span>
+            <Icon name="tabler:chevron-right" class="h-4 w-4 shrink-0" aria-hidden="true" />
+          </span>
+        )}
+      </nav>
+    )}
+  </>
+) : null}
