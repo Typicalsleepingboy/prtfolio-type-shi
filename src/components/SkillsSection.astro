@@ -35,11 +35,25 @@ const { skills } = Astro.props;
           style="--spotlight-size: 180px"
           class="spotlight-card flex items-center gap-2.5 rounded-sm border border-border bg-surface px-3 py-2.5 transition-colors duration-150 hover:border-forest-border hover:bg-forest-surface"
         >
-          <Icon
-            name={tech.icon}
-            class="h-6 w-6 shrink-0 text-accent"
-            aria-hidden="true"
-          />
+          {tech.iconImage ? (
+            <img
+              src={tech.iconImage}
+              alt=""
+              width="24"
+              height="24"
+              loading="lazy"
+              decoding="async"
+              class="h-6 w-6 shrink-0 object-contain"
+              aria-hidden="true"
+            />
+          ) : (
+            <Icon
+              name={tech.icon}
+              style={tech.color ? `color: ${tech.color}` : undefined}
+              class:list={['h-6 w-6 shrink-0', !tech.color && 'text-accent']}
+              aria-hidden="true"
+            />
+          )}
           <span class="truncate text-xs font-medium text-ink">{tech.name}</span>
         </li>
       ))}

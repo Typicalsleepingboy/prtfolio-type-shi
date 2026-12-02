@@ -2,6 +2,7 @@ export interface TechCatalogItem {
   slug: string;
   label: string;
   icon: string;
+  iconImage?: string;
 }
 
 export const TECH_CATALOG: TechCatalogItem[] = [
@@ -23,7 +24,7 @@ export const TECH_CATALOG: TechCatalogItem[] = [
   { slug: 'postgresql', label: 'PostgreSQL', icon: 'simple-icons:postgresql' },
   { slug: 'prisma', label: 'Prisma', icon: 'simple-icons:prisma' },
   { slug: 'mongodb', label: 'MongoDB', icon: 'simple-icons:mongodb' },
-  { slug: 'redis', label: 'Redis', icon: 'simple-icons:redis' },
+  { slug: 'redis', label: 'Redis', icon: 'simple-icons:redis', iconImage: '/images/icon-redis.png' },
   { slug: 'supabase', label: 'Supabase', icon: 'simple-icons:supabase' },
   { slug: 'firebase', label: 'Firebase', icon: 'simple-icons:firebase' },
   { slug: 'graphql', label: 'GraphQL', icon: 'simple-icons:graphql' },

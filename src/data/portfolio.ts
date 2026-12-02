@@ -74,6 +74,8 @@ export interface HighlightItem {
 export interface TechnologyItem {
   name: string;
   icon: string;
+  color?: string;
+  iconImage?: string;
 }
 
 export interface LanguageItem {
@@ -524,21 +526,21 @@ export const portfolio: PortfolioData = {
     ],
     technologiesLabel: 'Technologies & tools:',
     technologies: [
-      { name: 'React', icon: 'simple-icons:react' },
-      { name: 'Next.js', icon: 'simple-icons:nextdotjs' },
-      { name: 'Vue.js', icon: 'simple-icons:vuedotjs' },
-      { name: 'Nuxt', icon: 'simple-icons:nuxt' },
-      { name: 'TypeScript', icon: 'simple-icons:typescript' },
-      { name: 'Astro', icon: 'simple-icons:astro' },
-      { name: 'Tailwind CSS', icon: 'simple-icons:tailwindcss' },
-      { name: 'Node.js', icon: 'simple-icons:nodedotjs' },
-      { name: 'Flutter', icon: 'simple-icons:flutter' },
-      { name: 'PostgreSQL', icon: 'simple-icons:postgresql' },
-      { name: 'Prisma', icon: 'simple-icons:prisma' },
-      { name: 'MongoDB', icon: 'simple-icons:mongodb' },
-      { name: 'Redis', icon: 'simple-icons:redis' },
-      { name: 'Docker', icon: 'simple-icons:docker' },
-      { name: 'Linux', icon: 'simple-icons:linux' },
+      { name: 'React', icon: 'simple-icons:react', color: '#61DAFB' },
+      { name: 'Next.js', icon: 'simple-icons:nextdotjs', color: '#F4F4F5' },
+      { name: 'Vue.js', icon: 'simple-icons:vuedotjs', color: '#4FC08D' },
+      { name: 'Nuxt', icon: 'simple-icons:nuxt', color: '#00DC82' },
+      { name: 'TypeScript', icon: 'simple-icons:typescript', color: '#3178C6' },
+      { name: 'Astro', icon: 'simple-icons:astro', color: '#FF5D01' },
+      { name: 'Tailwind CSS', icon: 'simple-icons:tailwindcss', color: '#38BDF8' },
+      { name: 'Node.js', icon: 'simple-icons:nodedotjs', color: '#5FA04E' },
+      { name: 'Flutter', icon: 'simple-icons:flutter', color: '#54C5F8' },
+      { name: 'PostgreSQL', icon: 'simple-icons:postgresql', color: '#699ECA' },
+      { name: 'Prisma', icon: 'simple-icons:prisma', color: '#2EB69B' },
+      { name: 'MongoDB', icon: 'simple-icons:mongodb', color: '#47A248' },
+      { name: 'Redis', icon: 'simple-icons:redis', iconImage: '/images/icon-redis.png' },
+      { name: 'Docker', icon: 'simple-icons:docker', color: '#2496ED' },
+      { name: 'Linux', icon: 'simple-icons:linux', color: '#FCC624' },
     ],
   },
   languages: {
