@@ -191,8 +191,7 @@ export interface PortfolioData {
 export const portfolio: PortfolioData = {
   seo: {
     title: 'Andi Muh Naufal Dzaky | Full-Stack Developer',
-    description:
-      'Personal portfolio of Andi Muh Naufal Dzaky, Full-Stack Developer based in Makassar, Indonesia. Focused on web performance, clean system architecture, and dependable backend and cloud infrastructure.',
+    description: 'my portfolio i guess',
   },
   profile: {
     name: 'Andi Muh Naufal Dzaky',

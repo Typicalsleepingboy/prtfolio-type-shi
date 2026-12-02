@@ -12,7 +12,9 @@ const { title, description, showFloatingCta = true } = Astro.props;
 const pathname = Astro.url.pathname;
 const hasLocalContactSection = pathname === '/' || pathname === '/projects';
 const floatingCtaHref = hasLocalContactSection ? '#contact' : '/#contact';
-const canonicalUrl = new URL(pathname, Astro.site ?? 'https://nightshifguy.my.id').toString();
+const siteOrigin = Astro.site ?? 'https://nightshifguy.my.id';
+const canonicalUrl = new URL(pathname, siteOrigin).toString();
+const ogImageUrl = new URL('/images/og-image.png', siteOrigin).toString();
 ---
 
 <!doctype html>
@@ -27,7 +29,15 @@ const canonicalUrl = new URL(pathname, Astro.site ?? 'https://nightshifguy.my.id
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="https://nightshifguy.my.id/images/picture.png" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Andi Muh Naufal Dzaky character avatar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {hasLocalContactSection && (
