@@ -261,6 +261,7 @@ export function initSiteShell(options: { trackSections?: boolean } = {}): void {
       elapsedSeconds: number
     ): void {
       const { ctx, width, height, isFooter } = entry;
+      const isLight = document.documentElement.dataset.theme === 'light';
       ctx.clearRect(0, 0, width, height);
 
       const glow = ctx.createRadialGradient(
@@ -271,12 +272,21 @@ export function initSiteShell(options: { trackSections?: boolean } = {}): void {
         height * 0.5,
         width * 0.42
       );
-      glow.addColorStop(
-        0,
-        isFooter ? 'rgba(92, 184, 138, 0.11)' : 'rgba(130, 198, 158, 0.12)'
-      );
-      glow.addColorStop(0.6, 'rgba(77, 163, 120, 0.035)');
-      glow.addColorStop(1, 'rgba(17, 17, 18, 0)');
+      if (isLight) {
+        glow.addColorStop(
+          0,
+          isFooter ? 'rgba(31, 110, 74, 0.1)' : 'rgba(31, 110, 74, 0.11)'
+        );
+        glow.addColorStop(0.6, 'rgba(31, 110, 74, 0.03)');
+        glow.addColorStop(1, 'rgba(247, 246, 242, 0)');
+      } else {
+        glow.addColorStop(
+          0,
+          isFooter ? 'rgba(92, 184, 138, 0.11)' : 'rgba(130, 198, 158, 0.12)'
+        );
+        glow.addColorStop(0.6, 'rgba(77, 163, 120, 0.035)');
+        glow.addColorStop(1, 'rgba(17, 17, 18, 0)');
+      }
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
@@ -315,10 +325,12 @@ export function initSiteShell(options: { trackSections?: boolean } = {}): void {
           if (intensity < 0.055) continue;
 
           const radius = 0.65 + intensity * (isFooter ? 2.75 : 3.25);
-          const r = Math.round(78 + intensity * 144);
-          const g = Math.round(142 + intensity * 100);
-          const b = Math.round(108 + intensity * 114);
-          const alpha = Math.min(0.95, 0.24 + intensity * 0.74);
+          const r = isLight ? Math.round(92 - intensity * 62) : Math.round(78 + intensity * 144);
+          const g = isLight ? Math.round(145 - intensity * 42) : Math.round(142 + intensity * 100);
+          const b = isLight ? Math.round(118 - intensity * 46) : Math.round(108 + intensity * 114);
+          const alpha = isLight
+            ? Math.min(0.62, 0.14 + intensity * 0.5)
+            : Math.min(0.95, 0.24 + intensity * 0.74);
 
           ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
@@ -378,6 +390,10 @@ export function initSiteShell(options: { trackSections?: boolean } = {}): void {
 
     canvasContexts.forEach((entry) => renderWaveFrame(entry, 0));
     syncWaveToggleUI();
+
+    window.addEventListener('themechange', () => {
+      canvasContexts.forEach((entry) => renderWaveFrame(entry, pausedElapsed));
+    });
 
     if ('IntersectionObserver' in window) {
       const waveObserver = new IntersectionObserver(

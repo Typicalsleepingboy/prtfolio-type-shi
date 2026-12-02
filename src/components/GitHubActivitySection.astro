@@ -11,11 +11,11 @@ interface Props {
 const { config, activity } = Astro.props;
 
 const LEVEL_CLASSES: Record<ContributionLevel, string> = {
-  0: 'bg-[#23272E]',
-  1: 'bg-[#154533]',
-  2: 'bg-[#1F6E50]',
-  3: 'bg-[#39A576]',
-  4: 'bg-[#78EAB5]',
+  0: 'bg-[var(--gh-l0)]',
+  1: 'bg-[var(--gh-l1)]',
+  2: 'bg-[var(--gh-l2)]',
+  3: 'bg-[var(--gh-l3)]',
+  4: 'bg-[var(--gh-l4)]',
 };
 
 const LEGEND_LEVELS: ContributionLevel[] = [0, 1, 2, 3, 4];
@@ -55,7 +55,7 @@ const contributionWord = activity?.totalContributions === 1 ? 'contribution' : '
       data-spotlight-card
       role="region"
       aria-label={`GitHub contribution graph for ${activity.username}`}
-      class="spotlight-card relative mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[#151517] px-4 py-5 sm:px-6 sm:py-6"
+      class="spotlight-card relative mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[var(--color-panel)] px-4 py-5 sm:px-6 sm:py-6"
     >
       <p class="sr-only">
         {totalFormatted} {contributionWord} in the last year for {activity.username}, from {activity.startDate} to {activity.endDate}.
@@ -126,7 +126,7 @@ const contributionWord = activity?.totalContributions === 1 ? 'contribution' : '
   ) : (
     <div
       role="status"
-      class="mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[#151517] px-5 py-6 text-sm leading-relaxed text-ink-muted"
+      class="mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[var(--color-panel)] px-5 py-6 text-sm leading-relaxed text-ink-muted"
     >
       GitHub contribution activity is temporarily unavailable. Visit{' '}
       <a

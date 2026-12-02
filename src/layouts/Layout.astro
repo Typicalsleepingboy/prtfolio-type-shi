@@ -40,6 +40,17 @@ const ogImageUrl = new URL('/images/og-image.png', siteOrigin).toString();
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nd_theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F7F6F2' : '#111112');
+        } catch {}
+      })();
+    </script>
     {hasLocalContactSection && (
       <script is:inline>
         (function () {
@@ -55,12 +66,15 @@ const ogImageUrl = new URL('/images/og-image.png', siteOrigin).toString();
     )}
   </head>
   <body id="top" class="bg-canvas text-ink antialiased selection:bg-forest-border selection:text-ink">
+    <div id="theme-frontier" aria-hidden="true" class="theme-frontier"></div>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <slot />
     {showFloatingCta && <FloatingWorkCta href={floatingCtaHref} />}
     <div id="live-announcer" aria-live="polite" aria-atomic="true" class="sr-only"></div>
     <script>
       import { initCardSpotlight } from '../scripts/spotlight';
+      import { initThemeToggle } from '../scripts/theme';
+      initThemeToggle();
       initCardSpotlight();
     </script>
   </body>

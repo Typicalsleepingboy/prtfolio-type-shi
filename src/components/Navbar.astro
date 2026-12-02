@@ -55,6 +55,28 @@ function resolveHref(href: string): string {
     </nav>
 
     <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Switch to light mode"
+        title="Switch to light mode"
+        class="group inline-flex h-11 w-11 items-center justify-center rounded-md border border-border bg-surface text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.96] md:h-10 md:w-10"
+      >
+        <Icon
+          name="tabler:sun"
+          data-theme-icon="sun"
+          class="h-[18px] w-[18px] transition-transform duration-200 group-hover:rotate-12"
+          aria-hidden="true"
+        />
+        <Icon
+          name="tabler:moon"
+          data-theme-icon="moon"
+          class="hidden h-[18px] w-[18px] transition-transform duration-200 group-hover:-rotate-12"
+          aria-hidden="true"
+        />
+      </button>
+
       <a
         href={navigation.cta.href}
         class="btn-white-forest inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98] md:min-h-[40px] sm:text-sm"

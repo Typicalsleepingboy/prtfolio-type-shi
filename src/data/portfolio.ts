@@ -526,7 +526,7 @@ export const portfolio: PortfolioData = {
     technologiesLabel: 'Technologies & tools:',
     technologies: [
       { name: 'React', icon: 'simple-icons:react', color: '#61DAFB' },
-      { name: 'Next.js', icon: 'simple-icons:nextdotjs', color: '#F4F4F5' },
+      { name: 'Next.js', icon: 'simple-icons:nextdotjs', color: 'var(--color-ink)' },
       { name: 'Vue.js', icon: 'simple-icons:vuedotjs', color: '#4FC08D' },
       { name: 'Nuxt', icon: 'simple-icons:nuxt', color: '#00DC82' },
       { name: 'TypeScript', icon: 'simple-icons:typescript', color: '#3178C6' },
@@ -539,7 +539,7 @@ export const portfolio: PortfolioData = {
       { name: 'MongoDB', icon: 'simple-icons:mongodb', color: '#47A248' },
       { name: 'Redis', icon: 'simple-icons:redis', iconImage: '/images/icon-redis.png' },
       { name: 'Docker', icon: 'simple-icons:docker', color: '#2496ED' },
-      { name: 'Linux', icon: 'simple-icons:linux', color: '#FCC624' },
+      { name: 'Linux', icon: 'simple-icons:linux', color: '#D99B00' },
     ],
   },
   languages: {

@@ -39,7 +39,7 @@ const primaryChannel = contact.channels[0];
   <div
     data-spotlight-card
     style="--spotlight-size: 460px"
-    class="spotlight-card mt-8 overflow-hidden rounded-xl border border-dashed border-border-strong/90 bg-[#151517] text-left"
+    class="spotlight-card mt-8 overflow-hidden rounded-xl border border-dashed border-border-strong/90 bg-[var(--color-panel)] text-left"
   >
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/45 px-5 py-4 sm:px-6">
       <div class="flex items-center gap-2.5">
@@ -144,7 +144,7 @@ const primaryChannel = contact.channels[0];
         ))}
       </div>
 
-      <div class="flex flex-col justify-between gap-6 bg-[linear-gradient(155deg,rgba(21,34,27,0.62)_0%,rgba(21,21,23,0.92)_68%)] p-5 sm:p-6">
+      <div class="contact-side-panel flex flex-col justify-between gap-6 p-5 sm:p-6">
         <div>
           <p class="text-xs font-medium text-forest-soft">{contact.networkLabel}</p>
 
@@ -197,7 +197,7 @@ const primaryChannel = contact.channels[0];
     </div>
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_44%_60%_at_50%_54%,rgba(17,17,18,0.78)_0%,rgba(17,17,18,0.32)_62%,transparent_100%)]"
+      class="halftone-scrim-footer pointer-events-none absolute inset-0"
     />
     <div class="relative z-10 w-full">
       <FooterIllustration class="mx-auto h-auto w-full max-w-[220px]" />
