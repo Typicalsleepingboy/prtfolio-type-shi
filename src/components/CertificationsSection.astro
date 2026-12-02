@@ -1,0 +1,230 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+
+interface Props {
+  certifications: PortfolioData['certifications'];
+}
+
+const { certifications } = Astro.props;
+---
+
+<section aria-labelledby="certifications-heading" class="border-t border-border py-12 sm:py-16">
+  <h2
+    id="certifications-heading"
+    class="font-serif text-[clamp(1.65rem,3vw,2rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+  >
+    {certifications.heading}
+  </h2>
+
+  {certifications.items.length > 0 ? (
+    <ul class="mt-7 divide-y divide-border border-y border-border">
+      {certifications.items.map((item) => (
+        <li>
+          {item.href ? (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-spotlight-card
+              class="spotlight-card group flex min-h-[68px] items-center justify-between gap-4 py-4 transition-colors duration-150 hover:bg-surface/60 sm:px-3"
+            >
+              <div class="flex min-w-0 items-center gap-3.5">
+                {item.logo ? (
+                  <div
+                    class:list={[
+                      'flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border transition-colors duration-150 group-hover:border-forest-border',
+                      item.logo.surface === 'light' ? 'bg-[#EAEAEF] p-1' : 'bg-surface',
+                    ]}
+                  >
+                    <img
+                      src={item.logo.src}
+                      alt={item.logo.alt}
+                      width="100"
+                      height="100"
+                      loading="lazy"
+                      decoding="async"
+                      class:list={[
+                        'h-full w-full',
+                        item.logo.surface === 'light' ? 'object-contain' : 'object-cover',
+                      ]}
+                    />
+                  </div>
+                ) : (
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent transition-colors duration-150 group-hover:border-forest-border group-hover:bg-forest-surface group-hover:text-forest-soft">
+                    <Icon name={item.icon} class="h-[18px] w-[18px]" aria-hidden="true" />
+                  </div>
+                )}
+                <div class="min-w-0">
+                  <h3 class="font-sans text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                    {item.title}
+                  </h3>
+                  <p class="mt-0.5 text-xs text-ink-muted">{item.issuerOrStack}</p>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="hidden text-xs text-ink-muted sm:inline">{item.year}</span>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-transparent text-ink-muted transition-all duration-150 group-hover:border-forest-border group-hover:bg-forest-surface group-hover:text-forest-soft">
+                  <Icon
+                    name="tabler:arrow-up-right"
+                    class="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-dialog-trigger={`highlight-dialog-${item.id}`}
+              data-spotlight-card
+              class="spotlight-card group flex min-h-[68px] w-full items-center justify-between gap-4 py-4 text-left transition-colors duration-150 hover:bg-surface/60 active:scale-[0.995] sm:px-3"
+            >
+              <div class="flex min-w-0 items-center gap-3.5">
+                {item.logo ? (
+                  <div
+                    class:list={[
+                      'flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border transition-colors duration-150 group-hover:border-forest-border',
+                      item.logo.surface === 'light' ? 'bg-[#EAEAEF] p-1' : 'bg-surface',
+                    ]}
+                  >
+                    <img
+                      src={item.logo.src}
+                      alt={item.logo.alt}
+                      width="100"
+                      height="100"
+                      loading="lazy"
+                      decoding="async"
+                      class:list={[
+                        'h-full w-full',
+                        item.logo.surface === 'light' ? 'object-contain' : 'object-cover',
+                      ]}
+                    />
+                  </div>
+                ) : (
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent transition-colors duration-150 group-hover:border-forest-border group-hover:bg-forest-surface group-hover:text-forest-soft">
+                    <Icon name={item.icon} class="h-[18px] w-[18px]" aria-hidden="true" />
+                  </div>
+                )}
+                <div class="min-w-0">
+                  <h3 class="font-sans text-sm font-medium leading-snug text-ink sm:text-[15px]">
+                    {item.title}
+                  </h3>
+                  <p class="mt-0.5 text-xs text-ink-muted">{item.issuerOrStack}</p>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="hidden text-xs text-ink-muted sm:inline">{item.year}</span>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-transparent text-ink-muted transition-all duration-150 group-hover:border-forest-border group-hover:bg-forest-surface group-hover:text-forest-soft">
+                  <Icon
+                    name="tabler:arrow-up-right"
+                    class="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="mt-6 rounded-md border border-border bg-surface p-5 text-sm text-ink-muted">
+      Certifications are currently being updated.
+    </div>
+  )}
+
+  {certifications.items.filter((item) => !item.href).map((item) => (
+    <dialog
+      id={`highlight-dialog-${item.id}`}
+      aria-labelledby={`highlight-dialog-title-${item.id}`}
+      class:list={[
+        'editorial-dialog m-auto w-[calc(100%-2rem)] overflow-hidden rounded-md border border-border bg-canvas p-0 text-ink',
+        item.certificateImage ? 'max-w-2xl' : 'max-w-lg',
+      ]}
+    >
+      <div class="flex max-h-[90dvh] flex-col">
+        <div class="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-forest">{item.category}</p>
+            <h3
+              id={`highlight-dialog-title-${item.id}`}
+              class="mt-1 font-serif text-xl leading-snug font-normal text-ink"
+            >
+              {item.title}
+            </h3>
+          </div>
+          <button
+            type="button"
+            data-dialog-close
+            aria-label={`Close ${item.title} details`}
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-ink-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover hover:text-ink active:scale-[0.97]"
+          >
+            <Icon name="tabler:x" class="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div class="min-h-0 space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+          {item.certificateImage && (
+            <figure class="overflow-hidden rounded-sm border border-border bg-surface p-2">
+              <img
+                src={item.certificateImage.src}
+                alt={item.certificateImage.alt}
+                width={item.certificateImage.width}
+                height={item.certificateImage.height}
+                loading="lazy"
+                decoding="async"
+                class="mx-auto h-auto max-h-[42dvh] w-auto max-w-full rounded-sm object-contain"
+              />
+            </figure>
+          )}
+          <p class="text-xs font-medium text-accent">{item.issuerOrStack}</p>
+          <p class="text-sm leading-[1.7] text-ink-muted">{item.summary}</p>
+          <ul class="space-y-2 text-sm leading-[1.65] text-ink-muted">
+            {item.details.map((detail) => (
+              <li class="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-forest"
+                />
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/50 px-5 py-3.5 sm:px-6">
+          {item.certificateImage ? (
+            <a
+              href={item.certificateImage.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-white-forest inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+            >
+              <span>Open full image</span>
+              <Icon name="tabler:arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          ) : (
+            <a
+              href="#contact"
+              data-dialog-close
+              class="btn-white-forest inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+            >
+              <span>Request walkthrough</span>
+              <Icon name="tabler:arrow-right" class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+          <button
+            type="button"
+            data-dialog-close
+            class="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover active:scale-[0.98]"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</section>

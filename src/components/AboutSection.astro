@@ -1,0 +1,41 @@
+---
+import type { PortfolioData } from '../data/portfolio';
+import SkillBadge from './SkillBadge.astro';
+import EditorialSticker from './EditorialSticker.astro';
+
+interface Props {
+  about: PortfolioData['about'];
+}
+
+const { about } = Astro.props;
+---
+
+<section id="about" aria-labelledby="about-heading" class="relative border-t border-border py-12 sm:py-16">
+  <div class="pointer-events-none absolute top-10 right-0 hidden select-none opacity-90 md:block">
+    <EditorialSticker variant="coffee" class="h-[62px] w-[62px]" />
+  </div>
+
+  <h2
+    id="about-heading"
+    class="font-serif text-[clamp(1.65rem,3vw,2rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+  >
+    {about.heading}
+  </h2>
+
+  <div class="mt-5 max-w-[64ch] space-y-4 text-[15px] leading-[1.75] text-ink-muted">
+    {about.paragraphs.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </div>
+
+  <div class="mt-7">
+    <p class="mb-3 text-xs font-medium text-accent-sharp">{about.keySkillsLabel}</p>
+    <ul class="flex flex-wrap gap-2">
+      {about.keySkills.map((skill) => (
+        <li>
+          <SkillBadge label={skill} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

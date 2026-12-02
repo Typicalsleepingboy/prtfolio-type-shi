@@ -1,0 +1,208 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import FooterIllustration from './FooterIllustration.astro';
+import EditorialSticker from './EditorialSticker.astro';
+import HalftoneWave from './HalftoneWave.astro';
+
+interface Props {
+  contact: PortfolioData['contact'];
+  socials: PortfolioData['profile']['socials'];
+}
+
+const { contact, socials } = Astro.props;
+const primaryChannel = contact.channels[0];
+---
+
+<footer
+  id="contact"
+  aria-labelledby="contact-heading"
+  class="relative border-t border-border pt-14 pb-10 sm:pt-18 sm:pb-12"
+>
+  <div class="pointer-events-none absolute top-12 right-0 hidden select-none opacity-90 md:block">
+    <EditorialSticker variant="branch" class="h-[60px] w-[60px]" />
+  </div>
+
+  <div class="max-w-[54ch]">
+    <h2
+      id="contact-heading"
+      class="font-serif text-[clamp(1.85rem,3.5vw,2.4rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+    >
+      {contact.heading}
+    </h2>
+
+    <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-[15px]">
+      {contact.subheading}
+    </p>
+  </div>
+
+  <div
+    data-spotlight-card
+    style="--spotlight-size: 460px"
+    class="spotlight-card mt-8 overflow-hidden rounded-xl border border-dashed border-border-strong/90 bg-[#151517] text-left"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/45 px-5 py-4 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-forest-soft"></span>
+        <span class="text-xs font-medium text-ink">Open to full-time roles & scoped builds</span>
+      </div>
+
+      {primaryChannel && (
+        <a
+          href={primaryChannel.href}
+          class="btn-white-forest group inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+        >
+          <Icon name="tabler:send" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Start a conversation</span>
+          <Icon
+            name="tabler:arrow-up-right"
+            class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </a>
+      )}
+    </div>
+
+    <div class="grid grid-cols-1 divide-y divide-border md:grid-cols-[1.22fr_0.88fr] md:divide-x md:divide-y-0">
+      <div class="divide-y divide-border">
+        {contact.channels.map((channel, index) => (
+          <div class="group flex flex-col justify-between gap-4 p-5 transition-colors duration-150 hover:bg-surface/45 sm:p-6">
+            <div class="flex items-start gap-3.5">
+              <span
+                aria-hidden="true"
+                class="mt-0.5 font-serif text-xs text-forest-soft/85 tabular-nums"
+              >
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <Icon
+                    name={channel.icon}
+                    class="h-4 w-4 shrink-0 text-forest"
+                    aria-hidden="true"
+                  />
+                  <p class="text-xs font-medium text-ink-muted">{channel.label}</p>
+                </div>
+
+                <a
+                  href={channel.href}
+                  target={channel.external ? '_blank' : undefined}
+                  rel={channel.external ? 'noopener noreferrer' : undefined}
+                  class="-my-2 mt-1.5 block break-words py-2 font-serif text-lg leading-snug font-normal tracking-[-0.01em] text-ink underline-offset-4 transition-colors duration-150 hover:text-forest-soft hover:underline sm:text-[21px]"
+                >
+                  {channel.value}
+                </a>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pl-6">
+              <a
+                href={channel.href}
+                target={channel.external ? '_blank' : undefined}
+                rel={channel.external ? 'noopener noreferrer' : undefined}
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-2 -ml-2 text-xs font-medium text-ink-muted transition-colors duration-150 hover:text-forest-soft"
+              >
+                <span>{channel.actionLabel}</span>
+                <Icon
+                  name="tabler:arrow-up-right"
+                  class="h-3.5 w-3.5 shrink-0 text-forest"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <button
+                type="button"
+                aria-label={`Copy ${channel.label}`}
+                data-copy-button
+                data-copy-value={channel.copyValue}
+                data-copy-label={channel.label}
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.97] data-[state=copied]:border-forest-border data-[state=copied]:bg-forest-surface data-[state=copied]:text-forest-soft"
+              >
+                <Icon
+                  name="tabler:copy"
+                  data-copy-icon="idle"
+                  class="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <Icon
+                  name="tabler:check"
+                  data-copy-icon="copied"
+                  class="hidden h-3.5 w-3.5 shrink-0 text-forest-soft"
+                  aria-hidden="true"
+                />
+                <Icon
+                  name="tabler:alert-circle"
+                  data-copy-icon="error"
+                  class="hidden h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span data-copy-text>Copy</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex flex-col justify-between gap-6 bg-[linear-gradient(155deg,rgba(21,34,27,0.62)_0%,rgba(21,21,23,0.92)_68%)] p-5 sm:p-6">
+        <div>
+          <p class="text-xs font-medium text-forest-soft">{contact.networkLabel}</p>
+
+          <ul class="mt-3.5 space-y-2.5">
+            {socials.map((social) => (
+              <li>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex min-h-[48px] items-center justify-between gap-3 rounded-md border border-border bg-canvas/75 px-3.5 py-2.5 transition-all duration-150 hover:border-forest-border hover:bg-forest-surface/80 active:scale-[0.99]"
+                >
+                  <div class="flex min-w-0 items-center gap-3">
+                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent transition-colors duration-150 group-hover:border-forest-border group-hover:text-forest-soft">
+                      <Icon name={social.icon} class="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-medium text-ink">{social.name}</p>
+                      <p class="truncate text-[11px] text-ink-muted">{social.handle}</p>
+                    </div>
+                  </div>
+
+                  <Icon
+                    name="tabler:arrow-up-right"
+                    class="h-4 w-4 shrink-0 text-ink-muted transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-forest-soft"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="border-t border-border/80 pt-4">
+          <div class="flex items-center gap-2 text-xs text-ink">
+            <Icon name="tabler:map-pin" class="h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+            <span>Makassar, Indonesia (UTC+8)</span>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">
+            Direct responses for engineering opportunities, remote collaborations, and technical scopes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative mx-auto mt-10 flex max-w-[440px] items-center justify-center py-4">
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden [mask-image:radial-gradient(ellipse_78%_78%_at_50%_50%,#000_52%,transparent_100%)]">
+      <HalftoneWave width={440} height={168} density="footer" class="h-auto w-full opacity-85" />
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_44%_60%_at_50%_54%,rgba(17,17,18,0.78)_0%,rgba(17,17,18,0.32)_62%,transparent_100%)]"
+    />
+    <div class="relative z-10 w-full">
+      <FooterIllustration class="mx-auto h-auto w-full max-w-[220px]" />
+    </div>
+  </div>
+
+  <p class="mt-6 text-center text-xs text-ink-muted">{contact.footerNote}</p>
+</footer>

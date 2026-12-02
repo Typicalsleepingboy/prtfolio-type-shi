@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import AboutSection from '../components/AboutSection.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import ProjectsHighlightSection from '../components/ProjectsHighlightSection.astro';
+import GitHubActivitySection from '../components/GitHubActivitySection.astro';
+import EducationSection from '../components/EducationSection.astro';
+import CertificationsSection from '../components/CertificationsSection.astro';
+import SkillsSection from '../components/SkillsSection.astro';
+import LanguagesSection from '../components/LanguagesSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { portfolio } from '../data/portfolio';
+import { listPublicProjects, type ProjectRecord } from '../lib/projects-repo';
+import { getGitHubActivity, type GitHubActivityData } from '../lib/github-activity';
+
+export const prerender = false;
+
+let highlightedProjects: ProjectRecord[] = [];
+let totalProjects = 0;
+let projectsLoadFailed = false;
+let githubActivity: GitHubActivityData | null = null;
+
+const [projectsOutcome, githubOutcome] = await Promise.allSettled([
+  listPublicProjects(1, 2),
+  getGitHubActivity(portfolio.githubActivity.username),
+]);
+
+if (projectsOutcome.status === 'fulfilled') {
+  highlightedProjects = projectsOutcome.value.items;
+  totalProjects = projectsOutcome.value.totalItems;
+} else {
+  projectsLoadFailed = true;
+}
+
+if (githubOutcome.status === 'fulfilled') {
+  githubActivity = githubOutcome.value;
+}
+---
+
+<Layout title={portfolio.seo.title} description={portfolio.seo.description}>
+  <div class="min-h-[100dvh] lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
+    <Sidebar profile={portfolio.profile} />
+
+    <div class="flex min-w-0 flex-col">
+      <Navbar
+        monogram={portfolio.profile.monogram}
+        navigation={portfolio.navigation}
+        currentPath="/"
+      />
+
+      <div class="mx-auto w-full max-w-[780px] flex-1 px-5 sm:px-6 md:px-8 xl:px-10">
+        <main id="main-content" tabindex="-1" class="outline-none">
+          <Hero hero={portfolio.hero} totalProjects={projectsLoadFailed ? null : totalProjects} />
+          <AboutSection about={portfolio.about} />
+          <ExperienceSection experience={portfolio.experience} />
+          <ProjectsHighlightSection
+            projects={highlightedProjects}
+            totalItems={totalProjects}
+            loadFailed={projectsLoadFailed}
+          />
+          <EducationSection education={portfolio.education} />
+          <CertificationsSection certifications={portfolio.certifications} />
+          <SkillsSection skills={portfolio.skills} />
+          <LanguagesSection languages={portfolio.languages} />
+          <GitHubActivitySection config={portfolio.githubActivity} activity={githubActivity} />
+        </main>
+
+        <ContactSection contact={portfolio.contact} socials={portfolio.profile.socials} />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { initSiteShell } from '../scripts/site-shell';
+    initSiteShell({ trackSections: true });
+  </script>
+</Layout>

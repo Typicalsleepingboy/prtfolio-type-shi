@@ -1,0 +1,76 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { ProjectRecord } from '../lib/projects-repo';
+import { resolveTechItem } from '../lib/tech-catalog';
+
+interface Props {
+  project: ProjectRecord;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel = 'h2' } = Astro.props;
+const HeadingTag = headingLevel;
+const techItems = project.techStack.map(resolveTechItem);
+const bannerUrl = `/api/projects/${project.id}/image?v=${project.updatedAtMs}`;
+const visitUrl = project.visitUrl.trim();
+---
+
+<article
+  data-spotlight-card
+  class="spotlight-card group flex flex-col overflow-hidden rounded-md border border-border bg-surface transition-colors duration-150 hover:border-forest-border"
+>
+  <div class="aspect-[16/9] w-full overflow-hidden border-b border-border bg-canvas">
+    <img
+      src={bannerUrl}
+      alt={`${project.title} banner`}
+      width={project.bannerWidth}
+      height={project.bannerHeight}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+    />
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between gap-5 p-5">
+    <div>
+      <p class="text-xs font-medium text-forest">{project.role}</p>
+      <HeadingTag class="mt-1.5 font-serif text-xl leading-snug font-normal tracking-[-0.01em] text-ink">
+        {project.title}
+      </HeadingTag>
+      <p class="mt-2.5 text-sm leading-[1.68] text-ink-muted">
+        {project.description}
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      {techItems.length > 0 && (
+        <ul class="flex flex-wrap gap-1.5" aria-label={`Technologies used in ${project.title}`}>
+          {techItems.map((tech) => (
+            <li class="inline-flex items-center gap-1.5 rounded-sm border border-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink">
+              <Icon name={tech.icon} class="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span>{tech.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {visitUrl && (
+        <div class="border-t border-border pt-3.5">
+          <a
+            href={visitUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[44px] items-center gap-2 rounded-sm px-2.5 -ml-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98]"
+          >
+            <span>Visit project</span>
+            <Icon
+              name="tabler:arrow-up-right"
+              class="h-3.5 w-3.5 shrink-0 text-forest"
+              aria-hidden="true"
+            />
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+</article>

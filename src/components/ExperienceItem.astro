@@ -1,0 +1,110 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { ExperienceGroup } from '../data/portfolio';
+
+interface Props {
+  group: ExperienceGroup;
+}
+
+const { group } = Astro.props;
+const hasMultipleRoles = group.roles.length > 1;
+---
+
+<article class="relative">
+  <div class="flex items-center gap-3.5">
+    {group.logo ? (
+      <div
+        class:list={[
+          'flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border',
+          group.logo.surface === 'light' ? 'bg-[#EAEAEF] p-1' : 'bg-surface',
+        ]}
+      >
+        <img
+          src={group.logo.src}
+          alt={group.logo.alt}
+          width="100"
+          height="100"
+          loading="lazy"
+          decoding="async"
+          class:list={[
+            'h-full w-full',
+            group.logo.surface === 'light' ? 'object-contain' : 'object-cover',
+          ]}
+        />
+      </div>
+    ) : (
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-accent">
+        <Icon name={group.icon} class="h-[18px] w-[18px]" aria-hidden="true" />
+      </div>
+    )}
+    <div class="min-w-0">
+      <h3 class="font-sans text-[15px] font-medium leading-snug text-ink">
+        {group.organization}
+      </h3>
+      <p class="text-xs text-ink-muted">{group.location}</p>
+    </div>
+  </div>
+
+  <ol class:list={['relative mt-4 space-y-6 sm:pl-14', hasMultipleRoles ? 'pl-5' : 'pl-0']}>
+    <span
+      aria-hidden="true"
+      class:list={[
+        'pointer-events-none absolute top-2 bottom-2 w-px bg-border sm:left-5',
+        hasMultipleRoles ? 'left-1.5' : 'hidden sm:block',
+      ]}
+    />
+    {group.roles.map((role) => (
+      <li class:list={['relative sm:pl-0', hasMultipleRoles ? 'pl-4' : 'pl-0']}>
+        <span
+          aria-hidden="true"
+          class:list={[
+            'pointer-events-none absolute top-2.5 h-1.5 w-1.5 -translate-x-1/2 rounded-full border bg-canvas sm:-left-9',
+            role.isCurrent ? 'border-forest' : 'border-accent-sharp',
+            hasMultipleRoles ? '-left-3.5' : 'hidden sm:block',
+          ]}
+        />
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 class="font-sans text-[15px] font-medium text-ink">{role.title}</h4>
+            <span
+              class:list={[
+                'inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px]',
+                role.isCurrent
+                  ? 'border-forest-border bg-forest-surface text-forest-soft'
+                  : 'border-border bg-surface text-accent',
+              ]}
+            >
+              {role.employmentType}
+            </span>
+          </div>
+          <span
+            class:list={[
+              'shrink-0 text-xs',
+              role.isCurrent ? 'text-forest' : 'text-ink-muted',
+            ]}
+          >
+            {role.period}
+          </span>
+        </div>
+
+        <p class="mt-2 max-w-[62ch] text-sm leading-[1.7] text-ink-muted">
+          {role.summary}
+        </p>
+
+        {role.highlights.length > 0 && (
+          <ul class="mt-3 max-w-[62ch] space-y-1.5 text-sm leading-[1.65] text-ink-muted">
+            {role.highlights.map((bullet) => (
+              <li class="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-forest"
+                />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ol>
+</article>

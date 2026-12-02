@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 92 96" width="64" height="64">
+  <g transform="rotate(-4 60 60)">
+    <g fill="#E4E4E7" stroke="#E4E4E7" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M26 102C28 82 40 74 60 74C80 74 92 82 94 102Z" />
+      <circle cx="38" cy="54" r="6" />
+      <circle cx="82" cy="54" r="6" />
+      <path d="M38 46C38 33 48 27 60 27C72 27 82 33 82 46V55C82 67 72 74 60 74C48 74 38 67 38 55Z" />
+      <path d="M35 45C33 34 38 25 46 23C50 18 59 17 65 20C73 18 82 23 84 31C87 36 86 43 82 47C79 39 73 35 60 35C47 35 41 39 38 47Z" />
+      <circle cx="44" cy="27" r="7" />
+      <circle cx="56" cy="22" r="8" />
+      <circle cx="69" cy="23" r="8" />
+      <circle cx="79" cy="30" r="6.5" />
+    </g>
+    <path d="M26 102C28 82 40 74 60 74C80 74 92 82 94 102Z" fill="#244F3B" />
+    <path d="M47 75L60 92L73 75Z" fill="#E4E4E7" />
+    <path d="M57 83L60 94L63 83L60 79Z" fill="#4DA378" />
+    <rect x="53" y="65" width="14" height="14" rx="5" fill="#D4B294" />
+    <circle cx="38" cy="54" r="6" fill="#C9A383" />
+    <circle cx="82" cy="54" r="6" fill="#C9A383" />
+    <path d="M38 46C38 33 48 27 60 27C72 27 82 33 82 46V55C82 67 72 74 60 74C48 74 38 67 38 55Z" fill="#DFBE9F" />
+    <path d="M35 45C33 34 38 25 46 23C50 18 59 17 65 20C73 18 82 23 84 31C87 36 86 43 82 47C79 39 73 35 60 35C47 35 41 39 38 47Z" fill="#18181B" />
+    <circle cx="44" cy="27" r="7" fill="#18181B" />
+    <circle cx="56" cy="22" r="8" fill="#18181B" />
+    <circle cx="69" cy="23" r="8" fill="#18181B" />
+    <circle cx="79" cy="30" r="6.5" fill="#18181B" />
+    <circle cx="51" cy="52" r="3.4" fill="#18181B" />
+    <circle cx="69" cy="52" r="3.4" fill="#18181B" />
+    <circle cx="52" cy="51" r="1.1" fill="#E4E4E7" />
+    <circle cx="70" cy="51" r="1.1" fill="#E4E4E7" />
+    <path d="M46 45C48 43.5 53 43.5 55 45" fill="none" stroke="#18181B" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M65 45C67 43.5 72 43.5 74 45" fill="none" stroke="#18181B" stroke-width="2.6" stroke-linecap="round" />
+    <path d="M54 61C57 59.5 63 59.5 66 61" fill="none" stroke="#3F3F46" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M54 64.5C57.5 67.5 62.5 67.5 66 64.5" fill="none" stroke="#18181B" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

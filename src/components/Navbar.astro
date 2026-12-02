@@ -1,0 +1,116 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import EditorialSticker from './EditorialSticker.astro';
+
+interface Props {
+  monogram: string;
+  navigation: PortfolioData['navigation'];
+  currentPath?: string;
+}
+
+const { navigation, currentPath = '/' } = Astro.props;
+const isHome = currentPath === '/';
+
+function resolveHref(href: string): string {
+  if (href.startsWith('#') && !isHome) {
+    return `/${href}`;
+  }
+  return href;
+}
+---
+
+<header class="sticky top-0 z-30 border-b border-border nav-backdrop">
+  <div class="mx-auto flex h-14 max-w-[780px] items-center justify-between gap-4 px-5 sm:px-6 md:h-16 md:px-8 xl:px-10">
+    <a
+      href={isHome ? '#top' : '/'}
+      aria-label={isHome ? 'Back to top' : 'Back to portfolio home'}
+      class="group inline-flex h-11 w-11 -ml-1 items-center justify-center rounded-sm text-ink transition-transform duration-150 hover:scale-105 active:scale-[0.96]"
+    >
+      <EditorialSticker
+        variant="character"
+        class="h-10 w-10 transition-transform duration-150 group-hover:rotate-6"
+      />
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden md:flex md:items-center md:gap-0.5">
+      {navigation.items.map((item) => {
+        const isCurrentPage = !item.href.startsWith('#') && currentPath === item.href;
+        return (
+          <a
+            href={resolveHref(item.href)}
+            data-nav-link={item.href.startsWith('#') ? item.sectionId : undefined}
+            data-active={isCurrentPage ? 'true' : undefined}
+            aria-current={isCurrentPage ? 'page' : undefined}
+            class="relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-sm px-2.5 py-2 text-sm text-ink-muted transition-colors duration-150 hover:text-ink data-[active=true]:text-ink lg:px-3"
+          >
+            <span>{item.label}</span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute right-2.5 bottom-1.5 left-2.5 h-px origin-left scale-x-0 bg-forest transition-transform duration-150 [[data-active=true]_&]:scale-x-100 lg:right-3 lg:left-3"
+            />
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={navigation.cta.href}
+        class="btn-white-forest inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98] md:min-h-[40px] sm:text-sm"
+      >
+        <Icon name="tabler:message-circle" class="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{navigation.cta.label}</span>
+      </a>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover active:scale-[0.98] md:hidden"
+      >
+        <Icon
+          name="tabler:menu-2"
+          id="mobile-menu-icon-open"
+          class="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        />
+        <Icon
+          name="tabler:x"
+          id="mobile-menu-icon-close"
+          class="hidden h-4 w-4 shrink-0"
+          aria-hidden="true"
+        />
+        <span id="mobile-menu-label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-nav-panel"
+    aria-label="Mobile navigation"
+    hidden
+    class="border-t border-border bg-canvas px-5 py-3 md:hidden"
+  >
+    <ul class="flex flex-col gap-1">
+      {navigation.items.map((item) => {
+        const isCurrentPage = !item.href.startsWith('#') && currentPath === item.href;
+        return (
+          <li>
+            <a
+              href={resolveHref(item.href)}
+              data-mobile-nav-link={item.href.startsWith('#') ? item.sectionId : undefined}
+              data-active={isCurrentPage ? 'true' : undefined}
+              aria-current={isCurrentPage ? 'page' : undefined}
+              class="flex min-h-[44px] items-center justify-between rounded-sm px-3 text-sm text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink data-[active=true]:bg-forest-surface data-[active=true]:text-forest-soft"
+            >
+              <span>{item.label}</span>
+              <Icon name="tabler:arrow-right" class="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+</header>

@@ -1,0 +1,130 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import HeroIllustration from './HeroIllustration.astro';
+import EditorialSticker from './EditorialSticker.astro';
+import HalftoneWave from './HalftoneWave.astro';
+
+interface Props {
+  hero: PortfolioData['hero'];
+  totalProjects: number | null;
+}
+
+const { hero, totalProjects } = Astro.props;
+---
+
+<section aria-labelledby="hero-heading" class="relative pt-10 pb-14 text-center sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20">
+  <div class="pointer-events-none absolute top-10 right-2 z-20 hidden select-none opacity-90 md:block lg:top-12 lg:right-4">
+    <EditorialSticker variant="terminal" class="h-16 w-16 lg:h-[70px] lg:w-[70px]" />
+  </div>
+
+  <div class="relative mx-auto mb-6 flex max-w-[540px] items-center justify-center py-4 sm:py-6">
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden [mask-image:radial-gradient(ellipse_78%_78%_at_50%_50%,#000_54%,transparent_100%)]">
+      <HalftoneWave width={540} height={224} density="hero" class="h-auto w-full opacity-95" />
+    </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_56%_at_50%_52%,rgba(17,17,18,0.78)_0%,rgba(17,17,18,0.34)_60%,transparent_100%)]"
+    />
+    <div class="relative z-10 w-full">
+      <HeroIllustration class="mx-auto h-auto w-full max-w-[232px] sm:max-w-[260px]" />
+    </div>
+  </div>
+
+  <div class="absolute top-2 left-0 z-20 sm:top-3">
+    <!-- <button
+      type="button"
+      id="wave-motion-toggle"
+      aria-pressed="false"
+      aria-label="Pause ambient wave animation"
+      class="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-2.5 text-[11px] font-medium text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink active:scale-[0.97]"
+    >
+      <Icon
+        name="tabler:player-pause"
+        id="wave-icon-pause"
+        class="h-3.5 w-3.5 shrink-0 text-forest"
+        aria-hidden="true"
+      />
+      <Icon
+        name="tabler:player-play"
+        id="wave-icon-play"
+        class="hidden h-3.5 w-3.5 shrink-0 text-forest"
+        aria-hidden="true"
+      />
+      <span id="wave-motion-label">Pause</span>
+    </button> -->
+  </div>
+
+  <h1
+    id="hero-heading"
+    class="font-serif text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08] font-normal tracking-[-0.02em] text-ink"
+  >
+    {hero.headline}
+  </h1>
+
+  <p class="mx-auto mt-4 max-w-[50ch] text-[15px] leading-[1.68] text-ink-muted sm:text-base">
+    {hero.subheadline}
+  </p>
+
+  <div class="mt-7 flex justify-center">
+    <a
+      href={hero.cta.href}
+      class="group inline-flex min-h-[48px] items-center gap-3.5 rounded-md border border-border bg-surface px-4 py-2.5 transition-all duration-150 hover:border-forest-border hover:bg-forest-surface/70 active:scale-[0.98]"
+    >
+      <span class="flex items-center -space-x-1.5" aria-hidden="true">
+        {hero.featuredTech.map((tech) => (
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-canvas text-accent transition-colors duration-150 group-hover:border-forest-border">
+            <Icon name={tech.icon} class="h-3.5 w-3.5" />
+          </span>
+        ))}
+      </span>
+
+      <span class="whitespace-nowrap text-sm font-medium text-ink">
+        {hero.cta.label}
+      </span>
+
+      <Icon
+        name="tabler:arrow-right"
+        class="h-4 w-4 shrink-0 text-forest transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-forest-soft"
+        aria-hidden="true"
+      />
+    </a>
+  </div>
+
+  <ul
+    aria-label="Career highlights"
+    class="mx-auto mt-9 grid max-w-[380px] grid-cols-2 divide-x divide-border border-y border-border/80 py-4"
+  >
+    <li class="flex flex-col items-center justify-center px-4">
+      <p class="font-serif text-[clamp(1.75rem,3.4vw,2.25rem)] leading-none font-normal tracking-[-0.02em] text-ink tabular-nums">
+        {hero.metrics.experienceValue}<span class="text-forest-soft">+</span>
+      </p>
+      <p class="mt-2 text-xs font-medium text-ink-muted">
+        {hero.metrics.experienceLabel}
+      </p>
+    </li>
+
+    <li class="flex flex-col items-center justify-center px-4">
+      <a
+        href="/projects"
+        class="group flex min-h-[44px] flex-col items-center justify-center rounded-sm px-2 transition-colors duration-150"
+      >
+        <p class="font-serif text-[clamp(1.75rem,3.4vw,2.25rem)] leading-none font-normal tracking-[-0.02em] text-ink tabular-nums transition-colors duration-150 group-hover:text-forest-soft">
+          {totalProjects === null ? (
+            '0'
+          ) : totalProjects > 0 ? (
+            <>
+              {totalProjects}
+              <span class="text-forest-soft">+</span>
+            </>
+          ) : (
+            '0'
+          )}
+        </p>
+        <p class="mt-2 text-xs font-medium text-ink-muted transition-colors duration-150 group-hover:text-ink">
+          {hero.metrics.projectsLabel}
+        </p>
+      </a>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+import FloatingWorkCta from '../components/FloatingWorkCta.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  showFloatingCta?: boolean;
+}
+
+const { title, description, showFloatingCta = true } = Astro.props;
+const pathname = Astro.url.pathname;
+const hasLocalContactSection = pathname === '/' || pathname === '/projects';
+const floatingCtaHref = hasLocalContactSection ? '#contact' : '/#contact';
+const canonicalUrl = new URL(pathname, Astro.site ?? 'https://nightshifguy.my.id').toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111112" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://nightshifguy.my.id/images/picture.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body id="top" class="bg-canvas text-ink antialiased selection:bg-forest-border selection:text-ink">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <slot />
+    {showFloatingCta && <FloatingWorkCta href={floatingCtaHref} />}
+    <div id="live-announcer" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+    <script>
+      import { initCardSpotlight } from '../scripts/spotlight';
+      initCardSpotlight();
+    </script>
+  </body>
+</html>

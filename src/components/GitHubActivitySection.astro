@@ -1,0 +1,143 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import type { ContributionLevel, GitHubActivityData } from '../lib/github-activity';
+
+interface Props {
+  config: PortfolioData['githubActivity'];
+  activity: GitHubActivityData | null;
+}
+
+const { config, activity } = Astro.props;
+
+const LEVEL_CLASSES: Record<ContributionLevel, string> = {
+  0: 'bg-[#23272E]',
+  1: 'bg-[#154533]',
+  2: 'bg-[#1F6E50]',
+  3: 'bg-[#39A576]',
+  4: 'bg-[#78EAB5]',
+};
+
+const LEGEND_LEVELS: ContributionLevel[] = [0, 1, 2, 3, 4];
+const weekCount = activity?.weeks.length ?? 0;
+const totalFormatted = activity ? activity.totalContributions.toLocaleString('en-US') : '0';
+const contributionWord = activity?.totalContributions === 1 ? 'contribution' : 'contributions';
+---
+
+<section
+  id="github-activity"
+  aria-labelledby="github-activity-heading"
+  class="relative border-t border-border py-12 sm:py-16"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2
+      id="github-activity-heading"
+      class="font-serif text-[clamp(1.65rem,3vw,2rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+    >
+      {config.heading}
+    </h2>
+
+    <a
+      href={config.profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm px-2 -mr-2 text-xs font-medium text-ink-muted transition-colors duration-150 hover:text-forest-soft"
+    >
+      <Icon name="tabler:brand-github" class="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+      <span>@{config.username}</span>
+      <Icon name="tabler:arrow-up-right" class="h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+    </a>
+  </div>
+
+  {activity ? (
+    <div
+      data-github-graph
+      data-spotlight-card
+      role="region"
+      aria-label={`GitHub contribution graph for ${activity.username}`}
+      class="spotlight-card relative mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[#151517] px-4 py-5 sm:px-6 sm:py-6"
+    >
+      <p class="sr-only">
+        {totalFormatted} {contributionWord} in the last year for {activity.username}, from {activity.startDate} to {activity.endDate}.
+      </p>
+
+      <div
+        data-gh-tooltip
+        role="tooltip"
+        hidden
+        class="pointer-events-none absolute top-0 left-0 z-20 rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-ink shadow-lg"
+      />
+
+      <div class="overflow-x-auto pb-1.5">
+        <div class="min-w-[620px]">
+          <div class="relative mb-2.5 h-4 select-none" aria-hidden="true">
+            {activity.monthLabels.map((month) => (
+              <span
+                class="absolute top-0 text-[11px] leading-none font-medium whitespace-nowrap text-ink-muted"
+                style={`left: ${(month.weekIndex / weekCount) * 100}%`}
+              >
+                {month.label}
+              </span>
+            ))}
+          </div>
+
+          <div
+            class="grid gap-[2.5px] sm:gap-[3px]"
+            style={`grid-template-columns: repeat(${weekCount}, minmax(0, 1fr))`}
+          >
+            {activity.weeks.map((week) => (
+              <div class="flex flex-col gap-[2.5px] sm:gap-[3px]">
+                {week.map((day) =>
+                  day ? (
+                    <span
+                      data-gh-day={day.label}
+                      title={day.label}
+                      class:list={[
+                        'block aspect-square w-full rounded-full transition-transform duration-150 hover:scale-125',
+                        LEVEL_CLASSES[day.level],
+                      ]}
+                    />
+                  ) : (
+                    <span aria-hidden="true" class="block aspect-square w-full" />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-ink-muted">
+          {totalFormatted} {contributionWord} in the last year
+        </p>
+
+        <div class="flex items-center gap-1.5 text-[11px] text-ink-muted" aria-hidden="true">
+          <span>Less</span>
+          <div class="flex items-center gap-1">
+            {LEGEND_LEVELS.map((level) => (
+              <span class:list={['inline-block h-2.5 w-2.5 rounded-full', LEVEL_CLASSES[level]]} />
+            ))}
+          </div>
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div
+      role="status"
+      class="mt-6 rounded-xl border border-dashed border-border-strong/85 bg-[#151517] px-5 py-6 text-sm leading-relaxed text-ink-muted"
+    >
+      GitHub contribution activity is temporarily unavailable. Visit{' '}
+      <a
+        href={config.profileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-forest-soft"
+      >
+        github.com/{config.username}
+      </a>{' '}
+      to see recent commits and repositories.
+    </div>
+  )}
+</section>

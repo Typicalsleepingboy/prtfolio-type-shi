@@ -1,0 +1,258 @@
+---
+interface Props {
+  variant: 'character' | 'terminal' | 'coffee' | 'server' | 'fiber' | 'branch';
+  idSuffix?: string;
+  class?: string;
+}
+
+const { variant, idSuffix, class: className = 'h-16 w-16' } = Astro.props;
+const filterId = idSuffix ? `sticker-cut-${variant}-${idSuffix}` : `sticker-cut-${variant}`;
+---
+
+{variant === 'character' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="40"
+    height="40"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="5" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(-5 60 60)">
+      <path d="M26 102C28 82 40 74 60 74C80 74 92 82 94 102Z" fill="#244F3B" />
+      <path d="M47 75L60 92L73 75Z" fill="#E4E4E7" />
+      <path d="M57 83L60 94L63 83L60 79Z" fill="#4DA378" />
+      <rect x="53" y="65" width="14" height="14" rx="5" fill="#D4B294" />
+      <circle cx="38" cy="54" r="6" fill="#C9A383" />
+      <circle cx="82" cy="54" r="6" fill="#C9A383" />
+      <path d="M38 46C38 33 48 27 60 27C72 27 82 33 82 46V55C82 67 72 74 60 74C48 74 38 67 38 55Z" fill="#DFBE9F" />
+      <path d="M35 45C33 34 38 25 46 23C50 18 59 17 65 20C73 18 82 23 84 31C87 36 86 43 82 47C79 39 73 35 60 35C47 35 41 39 38 47Z" fill="#18181B" />
+      <circle cx="44" cy="27" r="7" fill="#18181B" />
+      <circle cx="56" cy="22" r="8" fill="#18181B" />
+      <circle cx="69" cy="23" r="8" fill="#18181B" />
+      <circle cx="79" cy="30" r="6.5" fill="#18181B" />
+      <circle cx="51" cy="52" r="3.2" fill="#18181B" />
+      <circle cx="69" cy="52" r="3.2" fill="#18181B" />
+      <circle cx="52" cy="51" r="1" fill="#E4E4E7" />
+      <circle cx="70" cy="51" r="1" fill="#E4E4E7" />
+      <path d="M46 45C48 43.5 53 43.5 55 45" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M65 45C67 43.5 72 43.5 74 45" fill="none" stroke="#18181B" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M54 61C57 59.5 63 59.5 66 61" fill="none" stroke="#3F3F46" stroke-width="2" stroke-linecap="round" />
+      <path d="M54 64.5C57.5 67.5 62.5 67.5 66 64.5" fill="none" stroke="#18181B" stroke-width="2.3" stroke-linecap="round" />
+    </g>
+  </svg>
+)}
+
+{variant === 'terminal' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="72"
+    height="72"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="6" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4.5" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(8 60 60)">
+      <rect x="18" y="28" width="84" height="64" rx="11" fill="#18181B" />
+      <rect x="18" y="28" width="84" height="16" rx="11" fill="#244F3B" />
+      <rect x="18" y="38" width="84" height="6" fill="#244F3B" />
+      <circle cx="30" cy="36" r="2.6" fill="#E4E4E7" />
+      <circle cx="39" cy="36" r="2.6" fill="#5CB88A" />
+      <circle cx="48" cy="36" r="2.6" fill="#8E8E93" />
+      <path d="M32 58L45 67L32 76" fill="none" stroke="#5CB88A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="52" y="71" width="28" height="5.5" rx="2.75" fill="#E4E4E7" />
+      <rect x="52" y="57" width="18" height="5" rx="2.5" fill="#8E8E93" />
+    </g>
+  </svg>
+)}
+
+{variant === 'coffee' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="68"
+    height="68"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="6" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4.5" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(-7 60 60)">
+      <path d="M46 34C44 27 49 24 47 18" fill="none" stroke="#5CB88A" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M62 34C60 27 65 24 63 18" fill="none" stroke="#E4E4E7" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M78 52H88A11 11 0 0 1 88 74H78" fill="none" stroke="#18181B" stroke-width="8" stroke-linecap="round" />
+      <path d="M78 55H86A8 8 0 0 1 86 71H78" fill="none" stroke="#4DA378" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M28 42H80V74A18 18 0 0 1 62 92H46A18 18 0 0 1 28 74Z" fill="#18181B" />
+      <rect x="28" y="57" width="52" height="16" fill="#244F3B" />
+      <path d="M58 60A6.5 6.5 0 1 0 58 70A5 5 0 1 1 58 60Z" fill="#E4E4E7" />
+      <rect x="24" y="92" width="60" height="7" rx="3.5" fill="#4DA378" />
+    </g>
+  </svg>
+)}
+
+{variant === 'server' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="68"
+    height="68"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="6" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4.5" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(-6 60 60)">
+      <rect x="20" y="22" width="80" height="24" rx="6" fill="#18181B" />
+      <rect x="20" y="49" width="80" height="24" rx="6" fill="#18181B" />
+      <rect x="20" y="76" width="80" height="24" rx="6" fill="#244F3B" />
+      <circle cx="33" cy="34" r="4" fill="#5CB88A" />
+      <rect x="46" y="31.5" width="42" height="5" rx="2.5" fill="#E4E4E7" />
+      <circle cx="33" cy="61" r="4" fill="#5CB88A" />
+      <rect x="46" y="58.5" width="32" height="5" rx="2.5" fill="#8E8E93" />
+      <circle cx="33" cy="88" r="4" fill="#E4E4E7" />
+      <rect x="46" y="85.5" width="38" height="5" rx="2.5" fill="#E4E4E7" />
+    </g>
+  </svg>
+)}
+
+{variant === 'fiber' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="68"
+    height="68"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="6" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4.5" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(9 60 60)">
+      <path d="M60 18L96 39V81L60 102L24 81V39Z" fill="#18181B" />
+      <path d="M36 60H84" stroke="#4DA378" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M60 36V84" stroke="#8E8E93" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M43 45L77 75" stroke="#5CB88A" stroke-width="3.5" stroke-linecap="round" />
+      <circle cx="60" cy="60" r="10" fill="#4DA378" />
+      <circle cx="60" cy="60" r="4.5" fill="#E4E4E7" />
+      <circle cx="36" cy="60" r="5" fill="#E4E4E7" />
+      <circle cx="84" cy="60" r="5" fill="#E4E4E7" />
+      <circle cx="60" cy="36" r="4.5" fill="#5CB88A" />
+      <circle cx="60" cy="84" r="4.5" fill="#5CB88A" />
+    </g>
+  </svg>
+)}
+
+{variant === 'branch' && (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 120"
+    width="68"
+    height="68"
+    class={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <filter id={filterId} x="-30%" y="-30%" width="160%" height="175%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3.8" result="grow" />
+        <feGaussianBlur in="grow" stdDeviation="0.6" result="edge" />
+        <feFlood flood-color="#E4E4E7" />
+        <feComposite in2="edge" operator="in" result="border" />
+        <feOffset in="grow" dy="6" result="shift" />
+        <feGaussianBlur in="shift" stdDeviation="4.5" result="soft" />
+        <feFlood flood-color="#000000" flood-opacity="0.45" />
+        <feComposite in2="soft" operator="in" result="shadow" />
+        <feMerge>
+          <feMergeNode in="shadow" />
+          <feMergeNode in="border" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <g filter={`url(#${filterId})`} transform="rotate(-9 60 60)">
+      <rect x="20" y="20" width="80" height="80" rx="18" fill="#18181B" />
+      <path d="M44 36V84" stroke="#E4E4E7" stroke-width="6" stroke-linecap="round" />
+      <path d="M76 44C76 62 44 58 44 76" fill="none" stroke="#4DA378" stroke-width="6" stroke-linecap="round" />
+      <circle cx="44" cy="36" r="8" fill="#244F3B" stroke="#E4E4E7" stroke-width="3.5" />
+      <circle cx="76" cy="44" r="8" fill="#4DA378" stroke="#E4E4E7" stroke-width="3.5" />
+      <circle cx="44" cy="84" r="8" fill="#5CB88A" stroke="#E4E4E7" stroke-width="3.5" />
+    </g>
+  </svg>
+)}

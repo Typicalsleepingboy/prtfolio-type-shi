@@ -1,0 +1,76 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import ExperienceItem from './ExperienceItem.astro';
+import EditorialSticker from './EditorialSticker.astro';
+
+interface Props {
+  experience: PortfolioData['experience'];
+}
+
+const { experience } = Astro.props;
+const visibleGroups = experience.groups.slice(0, experience.initialVisibleCount);
+const hiddenGroups = experience.groups.slice(experience.initialVisibleCount);
+---
+
+<section id="experience" aria-labelledby="experience-heading" class="relative border-t border-border py-12 sm:py-16">
+  <div class="pointer-events-none absolute top-9 right-0 hidden select-none opacity-90 sm:block">
+    <EditorialSticker variant="server" class="h-[60px] w-[60px]" />
+  </div>
+
+  <h2
+    id="experience-heading"
+    class="font-serif text-[clamp(1.65rem,3vw,2rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+  >
+    {experience.heading}
+  </h2>
+
+  {experience.groups.length > 0 ? (
+    <div class="mt-8 space-y-10">
+      {visibleGroups.map((group) => (
+        <ExperienceItem group={group} />
+      ))}
+
+      {hiddenGroups.length > 0 && (
+        <>
+          <div id="experience-extra" hidden class="space-y-10 border-t border-border pt-10">
+            {hiddenGroups.map((group) => (
+              <ExperienceItem group={group} />
+            ))}
+          </div>
+
+          <div class="pt-2">
+            <button
+              type="button"
+              id="experience-toggle"
+              aria-expanded="false"
+              aria-controls="experience-extra"
+              data-more-count={hiddenGroups.length}
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-xs font-medium text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.98]"
+            >
+              <span id="experience-toggle-label">
+                Show all experience ({hiddenGroups.length} more)
+              </span>
+              <Icon
+                name="tabler:chevron-down"
+                id="experience-icon-down"
+                class="h-4 w-4 shrink-0 text-forest"
+                aria-hidden="true"
+              />
+              <Icon
+                name="tabler:chevron-up"
+                id="experience-icon-up"
+                class="hidden h-4 w-4 shrink-0 text-forest"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  ) : (
+    <div class="mt-6 rounded-md border border-border bg-surface p-5 text-sm text-ink-muted">
+      Experience history is currently being updated.
+    </div>
+  )}
+</section>

@@ -1,0 +1,32 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<div
+  data-floating-work-cta
+  class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 transition-all duration-200 sm:right-6 sm:bottom-6 print:hidden"
+>
+  <a
+    href={href}
+    aria-label="Work with Naufal"
+    class="btn-white-forest group inline-flex min-h-[44px] items-center gap-2.5 rounded-md px-4 py-2.5 text-xs font-medium tracking-[-0.01em] shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all duration-150 active:scale-[0.98] sm:min-h-[46px] sm:px-4 sm:text-sm"
+  >
+    <Icon
+      name="tabler:briefcase"
+      class="h-4 w-4 shrink-0 text-canvas"
+      aria-hidden="true"
+    />
+    <span class="whitespace-nowrap">Work with Naufal</span>
+    <Icon
+      name="tabler:arrow-up-right"
+      class="h-3.5 w-3.5 shrink-0 text-canvas/70 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-canvas"
+      aria-hidden="true"
+    />
+  </a>
+</div>

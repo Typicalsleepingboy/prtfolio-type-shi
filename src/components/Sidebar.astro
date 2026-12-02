@@ -1,0 +1,189 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+import Signature from './Signature.astro';
+import EditorialSticker from './EditorialSticker.astro';
+
+interface Props {
+  profile: PortfolioData['profile'];
+}
+
+const { profile } = Astro.props;
+---
+
+<aside
+  aria-label="Profile overview"
+  class="border-b border-border bg-canvas lg:sticky lg:top-0 lg:h-[100dvh] lg:overflow-y-auto lg:border-r lg:border-b-0"
+>
+  <div class="mx-auto flex h-full max-w-3xl flex-col justify-between gap-6 px-5 py-6 sm:px-6 md:grid md:grid-cols-[1.25fr_1fr] md:items-start md:gap-8 md:px-8 md:py-8 lg:flex lg:max-w-none lg:flex-col lg:justify-between lg:gap-6 lg:px-7 lg:py-8">
+    <div class="space-y-5">
+      <div class="flex items-center gap-5 md:items-start lg:block">
+        <div class="group/avatar relative inline-block shrink-0 lg:mb-5">
+          <button
+            type="button"
+            data-dialog-trigger="profile-photo-dialog"
+            aria-label={`View full portrait photo of ${profile.name}`}
+            class="relative block h-20 w-20 overflow-hidden rounded-md border border-border bg-surface p-0 transition-all duration-150 hover:border-forest-border active:scale-[0.98] sm:h-24 sm:w-24 lg:h-[132px] lg:w-[132px]"
+          >
+            <img
+              src={profile.avatar.src}
+              alt={profile.avatar.alt}
+              width={profile.avatar.width}
+              height={profile.avatar.height}
+              fetchpriority="high"
+              decoding="async"
+              class="h-full w-full object-cover object-[50%_18%] transition-transform duration-200 group-hover/avatar:scale-[1.03]"
+            />
+          </button>
+          <span class="pointer-events-none absolute -right-2.5 -bottom-2.5 z-10 select-none sm:-right-3 sm:-bottom-3">
+            <EditorialSticker
+              variant="character"
+              idSuffix="profile"
+              class="h-9 w-9 rotate-6 transition-transform duration-150 group-hover/avatar:rotate-12 sm:h-10 sm:w-10 lg:h-11 lg:w-11"
+            />
+          </span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-serif text-[1.55rem] leading-[1.14] tracking-[-0.015em] text-ink sm:text-[1.75rem] lg:text-[1.8rem]">
+            {profile.name}
+          </p>
+          <p class="mt-1 text-sm text-forest">{profile.role}</p>
+        </div>
+      </div>
+
+      <p class="max-w-[34ch] text-[13.5px] leading-[1.65] text-ink-muted">
+        {profile.bio}
+      </p>
+
+      <div class="pt-0.5">
+        <Signature class="h-9 w-auto" />
+      </div>
+    </div>
+
+    <div class="flex flex-col justify-between gap-5 md:h-full lg:h-auto">
+      <div class="border-t border-border pt-5 md:border-t-0 md:pt-0 lg:border-t lg:pt-5">
+        <dl class="space-y-2.5 text-[13px]">
+          {profile.metadata.map((item) => {
+            const isAvailability = item.label === 'Availability';
+            return (
+              <div class="flex items-start gap-2.5">
+                <dt class="sr-only">{item.label}</dt>
+                <Icon
+                  name={item.icon}
+                  class:list={[
+                    'mt-0.5 h-4 w-4 shrink-0',
+                    isAvailability ? 'text-forest' : 'text-ink-muted',
+                  ]}
+                  aria-hidden="true"
+                />
+                <dd
+                  class:list={[
+                    'leading-snug',
+                    isAvailability ? 'text-forest-soft' : 'text-ink-muted',
+                  ]}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+
+      <div class="space-y-3 border-t border-border pt-5">
+        <div class="flex items-center gap-2">
+          {profile.socials.map((social) => (
+            <a
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${social.name} (${social.handle})`}
+              class="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-transparent text-ink-muted transition-colors duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.97]"
+            >
+              <Icon name={social.icon} class="h-[19px] w-[19px]" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <a
+            href={profile.cv.href}
+            download={profile.cv.filename}
+            class="btn-white-forest inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98]"
+          >
+            <Icon name="tabler:download" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{profile.cv.label}</span>
+          </a>
+
+          <a
+            href={profile.directEmail.href}
+            aria-label={profile.directEmail.ariaLabel}
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink transition-all duration-150 hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft active:scale-[0.97]"
+          >
+            <Icon name="tabler:mail" class="h-[18px] w-[18px]" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog
+    id="profile-photo-dialog"
+    aria-labelledby="profile-photo-dialog-title"
+    class="editorial-dialog m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-md border border-border bg-canvas p-0 text-ink"
+  >
+    <div class="flex max-h-[90dvh] flex-col">
+      <div class="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-forest">{profile.role}</p>
+          <h2
+            id="profile-photo-dialog-title"
+            class="mt-1 font-serif text-xl leading-snug font-normal text-ink"
+          >
+            {profile.name}
+          </h2>
+        </div>
+        <button
+          type="button"
+          data-dialog-close
+          aria-label="Close portrait photo preview"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-border bg-surface text-ink-muted transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover hover:text-ink active:scale-[0.97]"
+        >
+          <Icon name="tabler:x" class="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="min-h-0 overflow-y-auto px-5 py-5 sm:px-6">
+        <figure class="overflow-hidden rounded-sm border border-border bg-surface p-2">
+          <img
+            src={profile.avatar.src}
+            alt={profile.avatar.alt}
+            width={profile.avatar.width}
+            height={profile.avatar.height}
+            decoding="async"
+            class="mx-auto h-auto max-h-[62dvh] w-auto max-w-full rounded-sm object-contain"
+          />
+        </figure>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/50 px-5 py-3.5 sm:px-6">
+        <a
+          href={profile.avatar.src}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-white-forest inline-flex min-h-[44px] items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+        >
+          <span>Open full image</span>
+          <Icon name="tabler:arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+        <button
+          type="button"
+          data-dialog-close
+          class="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover active:scale-[0.98]"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </dialog>
+</aside>

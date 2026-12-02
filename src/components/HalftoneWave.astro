@@ -1,0 +1,24 @@
+---
+interface Props {
+  width?: number;
+  height?: number;
+  density?: 'hero' | 'footer';
+  class?: string;
+}
+
+const {
+  width = 520,
+  height = 240,
+  density = 'hero',
+  class: className = 'w-full h-auto',
+} = Astro.props;
+---
+
+<canvas
+  data-halftone-wave
+  data-wave-density={density}
+  width={width}
+  height={height}
+  aria-hidden="true"
+  class:list={['block select-none', className]}
+/>

@@ -1,0 +1,472 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '../layouts/Layout.astro';
+import {
+  getAuthenticatedSession,
+  matchesSecretPath,
+  type AuthenticatedSession,
+} from '../lib/auth';
+import { isAdminConfigured } from '../lib/env';
+import { listAllProjectsForAdmin, type ProjectRecord } from '../lib/projects-repo';
+import { checkRateLimit, getClientIp, RATE_LIMITS } from '../lib/rate-limit';
+import { logSecurityEvent } from '../lib/security-log';
+import { TECH_CATALOG } from '../lib/tech-catalog';
+
+export const prerender = false;
+
+const ip = getClientIp(Astro.request, Astro.clientAddress);
+const candidateSlug = Astro.params.adminSlug;
+const authorizedPath = isAdminConfigured() && matchesSecretPath(candidateSlug);
+
+if (!authorizedPath) {
+  checkRateLimit(ip, RATE_LIMITS.secretProbe);
+  logSecurityEvent('secret_route_miss', ip, { path: Astro.url.pathname });
+  Astro.response.status = 404;
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('Cache-Control', 'no-store, private');
+
+let session: AuthenticatedSession | null = null;
+let projects: ProjectRecord[] = [];
+let serviceUnavailable = false;
+
+if (authorizedPath) {
+  try {
+    session = await getAuthenticatedSession(Astro.request);
+    if (session) {
+      projects = await listAllProjectsForAdmin();
+    }
+  } catch {
+    serviceUnavailable = true;
+  }
+}
+
+const serializedProjects = JSON.stringify(projects).replace(/</g, '\\u003c');
+---
+
+{!authorizedPath ? (
+  <Layout title="Page Not Found | Andi Muh Naufal Dzaky" description="The requested page could not be found.">
+    <main id="main-content" class="flex min-h-[100dvh] items-center justify-center px-5 py-16">
+      <div
+        data-spotlight-card
+        class="spotlight-card w-full max-w-md rounded-md border border-border bg-surface p-7 text-center"
+      >
+        <p class="text-xs font-medium text-ink-muted">404</p>
+        <h1 class="mt-2 font-serif text-3xl font-normal text-ink">Page not found</h1>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+          The page you requested does not exist or has been moved.
+        </p>
+        <div class="mt-6 flex items-center justify-center gap-3">
+          <a
+            href="/"
+            class="btn-white-forest inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+          >
+            Back to home
+          </a>
+          <a
+            href="/projects"
+            class="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface-hover px-4 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-forest-border hover:text-forest-soft"
+          >
+            View projects
+          </a>
+        </div>
+      </div>
+    </main>
+  </Layout>
+) : !session ? (
+  <Layout
+    title="Workspace Sign In"
+    description="Private project management sign in."
+    showFloatingCta={false}
+  >
+    <main id="main-content" class="flex min-h-[100dvh] items-center justify-center px-5 py-12">
+      <div class="w-full max-w-md rounded-md border border-border bg-surface p-6 sm:p-8">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-sm border border-forest-border bg-forest-surface text-forest-soft">
+            <Icon name="tabler:shield-lock" class="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p class="text-xs font-medium text-forest">Private Workspace</p>
+            <h1 class="font-serif text-2xl font-normal text-ink">Projects Admin</h1>
+          </div>
+        </div>
+
+        {serviceUnavailable && (
+          <div
+            role="status"
+            class="mt-5 rounded-sm border border-forest-border bg-forest-surface p-3.5 text-xs leading-relaxed text-ink"
+          >
+            Service is temporarily unavailable. Please try again shortly.
+          </div>
+        )}
+
+        <form
+          id="admin-login-form"
+          data-secret-path={candidateSlug}
+          novalidate
+          class="mt-6 space-y-4"
+        >
+          <div
+            id="login-error"
+            role="alert"
+            hidden
+            class="rounded-sm border border-border-strong bg-canvas p-3 text-xs text-ink"
+          />
+
+          <div class="space-y-1.5">
+            <label for="login-username" class="block text-xs font-medium text-ink">
+              Username
+            </label>
+            <input
+              id="login-username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              required
+              class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-forest"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="login-password" class="block text-xs font-medium text-ink">
+              Password
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas pr-12 pl-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-forest"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-pressed="false"
+                aria-label="Show password"
+                class="absolute right-0 inline-flex h-11 w-11 items-center justify-center text-ink-muted transition-colors hover:text-ink"
+              >
+                <Icon name="tabler:eye" data-eye="show" class="h-4 w-4" aria-hidden="true" />
+                <Icon name="tabler:eye-off" data-eye="hide" class="hidden h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="login-submit"
+            class="btn-white-forest mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.99] disabled:opacity-60"
+          >
+            Sign in
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      import { initAdminLogin } from '../scripts/admin-dashboard';
+      initAdminLogin();
+    </script>
+  </Layout>
+) : (
+  <Layout
+    title="Projects Studio"
+    description="Private projects dashboard."
+    showFloatingCta={false}
+  >
+    <div id="admin-dashboard-root" data-csrf={session.csrfToken} class="min-h-[100dvh] bg-canvas">
+      <header class="sticky top-0 z-30 border-b border-border nav-backdrop">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
+          <div class="flex items-center gap-3">
+            <div class="flex h-9 w-9 items-center justify-center rounded-sm border border-forest-border bg-forest-surface text-forest-soft">
+              <Icon name="tabler:shield-lock" class="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <p class="font-serif text-lg leading-tight text-ink">Projects Studio</p>
+              <p class="text-xs text-ink-muted">Signed in as {session.username}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <a
+              href="/projects"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-forest-border hover:bg-forest-surface hover:text-forest-soft"
+            >
+              <span>Public page</span>
+              <Icon name="tabler:arrow-up-right" class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              id="admin-logout-btn"
+              class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-border bg-surface-hover px-3.5 text-xs font-medium text-ink transition-colors hover:border-border-strong"
+            >
+              <Icon name="tabler:logout" class="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="mx-auto max-w-6xl px-5 py-8 sm:px-6 lg:px-8">
+        <div
+          id="dashboard-status"
+          role="status"
+          aria-live="polite"
+          hidden
+          class="mb-6 rounded-sm border border-forest-border bg-forest-surface px-4 py-3 text-xs font-medium text-forest-soft"
+        />
+        <div
+          id="dashboard-error"
+          role="alert"
+          hidden
+          class="mb-6 rounded-sm border border-border-strong bg-surface px-4 py-3 text-xs font-medium text-ink"
+        />
+
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start">
+          <section
+            aria-labelledby="form-mode-heading"
+            class="rounded-md border border-border bg-surface p-5 sm:p-6"
+          >
+            <div class="flex items-center justify-between gap-3 border-b border-border pb-4">
+              <h1 id="form-mode-heading" class="font-serif text-2xl font-normal text-ink">
+                Add New Project
+              </h1>
+              <button
+                type="button"
+                id="cancel-edit-btn"
+                hidden
+                class="inline-flex min-h-[44px] items-center rounded-sm border border-border bg-canvas px-3 text-xs font-medium text-ink-muted hover:text-ink"
+              >
+                Cancel edit
+              </button>
+            </div>
+
+            <form id="project-form" class="mt-5 space-y-4">
+              <input type="hidden" id="field-project-id" name="id" />
+
+              <div class="space-y-1.5">
+                <label for="field-title" class="block text-xs font-medium text-ink">
+                  Project Title
+                </label>
+                <input
+                  id="field-title"
+                  name="title"
+                  type="text"
+                  required
+                  maxlength="140"
+                  placeholder="Salvatore Payroll Platform"
+                  class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-forest"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="field-role" class="block text-xs font-medium text-ink">
+                  Role
+                </label>
+                <input
+                  id="field-role"
+                  name="role"
+                  type="text"
+                  required
+                  maxlength="120"
+                  placeholder="Web Designer & Developer"
+                  class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-forest"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="field-visit-url" class="block text-xs font-medium text-ink">
+                  Visit Link <span class="font-normal text-ink-muted">(optional)</span>
+                </label>
+                <input
+                  id="field-visit-url"
+                  name="visitUrl"
+                  type="url"
+                  maxlength="500"
+                  placeholder="https://example.com (leave empty if none)"
+                  class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-forest"
+                />
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="field-description" class="block text-xs font-medium text-ink">
+                    Description
+                  </label>
+                  <span id="description-counter" class="text-[11px] text-ink-muted">0 / 600</span>
+                </div>
+                <textarea
+                  id="field-description"
+                  name="description"
+                  rows="3"
+                  required
+                  maxlength="600"
+                  placeholder="Short summary covering UI/UX, engineering scope, and performance or SEO work."
+                  class="w-full rounded-sm border border-border-strong bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:border-forest"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <p class="text-xs font-medium text-ink">Tech Stack Icons (select up to 10)</p>
+                <div class="flex flex-wrap gap-1.5">
+                  {TECH_CATALOG.map((tech) => (
+                    <button
+                      type="button"
+                      data-tech-option={tech.slug}
+                      aria-pressed="false"
+                      class="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-border bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-muted transition-colors hover:border-border-strong hover:text-ink data-[selected=true]:border-forest-border data-[selected=true]:bg-forest-surface data-[selected=true]:text-forest-soft"
+                    >
+                      <Icon name={tech.icon} class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{tech.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <div class="pt-1">
+                  <label for="field-custom-tech" class="block text-[11px] text-ink-muted">
+                    Additional custom tags (optional, comma separated)
+                  </label>
+                  <input
+                    id="field-custom-tech"
+                    type="text"
+                    placeholder="Dokploy, MinIO S3"
+                    class="mt-1 min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3 text-xs text-ink placeholder:text-ink-muted focus:border-forest"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label for="field-banner" class="block text-xs font-medium text-ink">
+                  Project Banner Image
+                </label>
+                <input
+                  id="field-banner"
+                  name="banner"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  class="block min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3 py-2 text-xs text-ink file:mr-3 file:rounded-sm file:border-0 file:bg-surface-hover file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink"
+                />
+                <p id="banner-required-hint" class="text-[11px] text-ink-muted">
+                  Required for new projects. PNG, JPEG, or WebP up to 5 MB. Automatically optimized to WebP.
+                </p>
+                <div id="banner-preview-wrap" hidden class="space-y-1.5 pt-1">
+                  <div class="aspect-[16/9] w-full overflow-hidden rounded-sm border border-border bg-canvas">
+                    <img
+                      id="banner-preview-img"
+                      src=""
+                      alt="Banner preview"
+                      class="h-full w-full object-cover"
+                    />
+                  </div>
+                  <p id="banner-preview-meta" class="text-[11px] text-forest"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="space-y-1.5">
+                  <label for="field-sort-order" class="block text-xs font-medium text-ink">
+                    Sort Order (lower shows first)
+                  </label>
+                  <input
+                    id="field-sort-order"
+                    name="sortOrder"
+                    type="number"
+                    value="0"
+                    min="-999"
+                    max="9999"
+                    class="min-h-[44px] w-full rounded-sm border border-border-strong bg-canvas px-3 text-sm text-ink focus:border-forest"
+                  />
+                </div>
+
+                <div class="flex items-end">
+                  <label
+                    for="field-published"
+                    class="inline-flex min-h-[44px] w-full items-center gap-2.5 rounded-sm border border-border bg-canvas px-3 text-xs font-medium text-ink"
+                  >
+                    <input
+                      id="field-published"
+                      name="published"
+                      type="checkbox"
+                      checked
+                      class="h-4 w-4 accent-[#4DA378]"
+                    />
+                    <span>Published on /projects</span>
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                id="project-submit-btn"
+                class="btn-white-forest inline-flex min-h-[44px] w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.99] disabled:opacity-60"
+              >
+                Publish project
+              </button>
+            </form>
+          </section>
+
+          <section aria-labelledby="catalog-heading" class="space-y-4">
+            <div class="flex items-baseline justify-between gap-3 border-b border-border pb-3">
+              <h2 id="catalog-heading" class="font-serif text-2xl font-normal text-ink">
+                Projects Catalog
+              </h2>
+              <span id="admin-projects-count" class="text-xs text-ink-muted">
+                {projects.length} {projects.length === 1 ? 'project' : 'projects'}
+              </span>
+            </div>
+
+            <div
+              id="admin-projects-empty"
+              hidden={projects.length > 0}
+              class="rounded-md border border-border bg-surface p-6 text-sm text-ink-muted"
+            >
+              No projects published yet. Use the form to add your first project.
+            </div>
+
+            <ul id="admin-projects-list" class="space-y-4" />
+          </section>
+        </div>
+      </main>
+
+      <dialog
+        id="delete-confirm-dialog"
+        aria-labelledby="delete-dialog-title"
+        class="editorial-dialog m-auto w-[calc(100%-2rem)] max-w-sm rounded-md border border-border bg-canvas p-0 text-ink"
+      >
+        <div class="border-b border-border px-5 py-4">
+          <h2 id="delete-dialog-title" class="font-serif text-xl font-normal text-ink">
+            Delete project?
+          </h2>
+        </div>
+        <div class="px-5 py-4 text-sm leading-relaxed text-ink-muted">
+          This permanently removes <span id="delete-project-name" class="font-medium text-ink"></span> from your catalog.
+        </div>
+        <div class="flex items-center justify-end gap-2.5 border-t border-border bg-surface/50 px-5 py-3.5">
+          <button
+            type="button"
+            data-dialog-close
+            class="inline-flex min-h-[44px] items-center rounded-md border border-border bg-surface px-4 text-xs font-medium text-ink hover:border-border-strong"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirm-delete-btn"
+            class="btn-white-forest inline-flex min-h-[44px] items-center rounded-md px-4 text-xs font-medium transition-all duration-150 active:scale-[0.98]"
+          >
+            Delete project
+          </button>
+        </div>
+      </dialog>
+    </div>
+
+    <script id="initial-projects-data" type="application/json" set:html={serializedProjects} />
+    <script>
+      import { initAdminDashboard } from '../scripts/admin-dashboard';
+      initAdminDashboard();
+    </script>
+  </Layout>
+)}

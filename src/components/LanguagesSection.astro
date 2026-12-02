@@ -1,0 +1,43 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { PortfolioData } from '../data/portfolio';
+
+interface Props {
+  languages: PortfolioData['languages'];
+}
+
+const { languages } = Astro.props;
+---
+
+<section aria-labelledby="languages-heading" class="border-t border-border py-12 sm:py-16">
+  <h2
+    id="languages-heading"
+    class="font-serif text-[clamp(1.65rem,3vw,2rem)] leading-tight font-normal tracking-[-0.015em] text-ink"
+  >
+    {languages.heading}
+  </h2>
+
+  <ul class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    {languages.items.map((language) => (
+      <li
+        data-spotlight-card
+        style="--spotlight-size: 260px"
+        class="spotlight-card flex items-center gap-3.5 rounded-md border border-border bg-surface px-4 py-3.5 transition-colors duration-150 hover:border-forest-border"
+      >
+        <span
+          aria-hidden="true"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-hover"
+        >
+          <Icon
+            name={language.icon}
+            class="h-[18px] w-6 rounded-[2px] saturate-[0.82] brightness-[0.95]"
+          />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-ink">{language.name}</p>
+          <p class="mt-0.5 text-xs text-ink-muted">{language.proficiency}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
